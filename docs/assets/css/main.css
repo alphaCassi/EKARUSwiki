@@ -50,7 +50,7 @@
   --gap: 1.25rem;
   --radius: 4px;
   --side-w: 11.5rem;
-  --main-w: 46rem;
+  --main-w: 50rem;
 
   color-scheme: dark;
   box-sizing: border-box;
@@ -876,8 +876,7 @@ body > .header-tools { position: absolute; }
 
 /* ---------- Team page: wider organisation chart with bigger photos
    (only the chart; the team photo and the rest keep the normal width) */
-@media (min-width: 1100px) {
-  .org { margin-inline: -7rem; }                        /* 7rem wider on each side */
+@media ({
   .org .person { width: 9rem; }
   .org .photo { width: 6.5rem; height: 8rem; }          /* top rows, was 5 × 6rem */
   .org .wp .photo { width: 5.5rem; height: 6.6rem; }    /* work packages, was 4.2 × 5rem */
