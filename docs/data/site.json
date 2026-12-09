@@ -2,6 +2,16 @@
   "banner": "",
   "highlights": [
     {
+      "date": "25 – 30 October 2026",
+      "title": "3rd edition of the Observing with AO school.",
+      "text": "The OAO26 was successfully held in Asiago, providing students with a unique opportunity of the on-sky experience with EKARUS.",
+      "done": true,
+      "title_it": "3ª edizione della scuola «Osservare con l'AO».",
+      "title_fr": "3e édition de l’école « Observer avec l’optique adaptative ».",
+      "text_it": "L'OAO26 si è svolto con successo ad Asiago, offrendo agli studenti un'opportunità unica di fare esperienza diretta di osservazione del cielo con EKARUS.",
+      "text_fr": "L’OAO26 s’est déroulé avec succès à Asiago, offrant aux étudiants une occasion unique d’acquérir une expérience d’observation du ciel avec EKARUS."
+    },
+    {
       "date": "31 August – 1 September 2026",
       "title": "Official first light.",
       "text": "EKARUS at the Copernico telescope.",
@@ -34,12 +44,12 @@
     {
       "date": "April 2026",
       "title": "Coudé relay upgraded.",
-      "text": "New L1 and L3 lenses installed to correct the chromatic focus of the old relay. First seeing-limited PSFs (about 1.8″ seeing) show no strong aberrations from the new relay.",
+      "text": "New L1 and L3 lenses installed to correct the chromatic focus of the old relay and extend the transmission to the NIR.",
       "done": false,
       "title_it": "Relay Coudé aggiornato.",
       "title_fr": "Relais Coudé amélioré.",
-      "text_it": "Installate le nuove lenti L1 e L3 per correggere il fuoco cromatico del vecchio relay. Le prime PSF limitate dal seeing (seeing di circa 1,8″) non mostrano forti aberrazioni dovute al nuovo relay.",
-      "text_fr": "Nouvelles lentilles L1 et L3 installées pour corriger le focus chromatique de l’ancien relais. Les premières PSF limitées par le seeing (environ 1,8″) ne montrent pas de fortes aberrations dues au nouveau relais."
+      "text_it": "Sono state installate nuove lenti L1 e L3 per correggere la messa a fuoco cromatica del vecchio sistema di relay ed estendere la trasmissione al vicino infrarosso (NIR).",
+      "text_fr": "De nouvelles lentilles L1 et L3 ont été installées afin de corriger la focalisation chromatique de l'ancien système de relais et d'étendre la transmission au proche infrarouge (NIR)."
     },
     {
       "date": "April 2026",
