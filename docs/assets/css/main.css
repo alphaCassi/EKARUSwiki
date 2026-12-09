@@ -873,3 +873,14 @@ body > .header-tools { position: absolute; }
 }
 
 .linklike { font: inherit; color: var(--cyan); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+
+/* ---------- Team page: wider organisation chart with bigger photos
+   (only the chart; the team photo and the rest keep the normal width) */
+@media (min-width: 1100px) {
+  .org { margin-inline: -7rem; }                        /* 7rem wider on each side */
+  .org .person { width: 9rem; }
+  .org .photo { width: 6.5rem; height: 8rem; }          /* top rows, was 5 × 6rem */
+  .org .wp .photo { width: 5.5rem; height: 6.6rem; }    /* work packages, was 4.2 × 5rem */
+}
+.org .members { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.org .members p { max-width: none; }

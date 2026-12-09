@@ -393,3 +393,9 @@
     });
   }
 })();
+
+/* Team page: the Members count is the number of rows in the table below it */
+document.querySelectorAll("details.members").forEach(function (list) {
+  var count = list.querySelector(".count");
+  if (count) count.textContent = list.querySelectorAll("tbody tr").length;
+});
