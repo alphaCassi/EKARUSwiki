@@ -321,10 +321,27 @@
       note.appendChild(b);
     };
     var cell = function (tag, text) { var c = document.createElement(tag); c.textContent = text; return c; };
+    // a colour is a name (green, amber, blue, red, grey, purple) or a hex code from the sheet (#ffe5a0)
     var statusLabel = function (v) {
       var span = cell("span", v);                       // textContent: sheet text is never run as HTML
-      span.className = "status-label status-" + (colours[key(v)] || "none");
+      var c = colours[key(v)] || "none";
+      if (/^#[0-9a-f]{3}([0-9a-f]{3})?$/.test(c)) {
+        var h = c.length === 4 ? c.replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3") : c;
+        var lum = 0.299 * parseInt(h.substr(1, 2), 16) + 0.587 * parseInt(h.substr(3, 2), 16) + 0.114 * parseInt(h.substr(5, 2), 16);
+        span.className = "status-label";
+        span.style.background = h;
+        span.style.color = lum > 140 ? "#1f1f1f" : "#ffffff";   // readable text on light or dark colours
+      } else {
+        span.className = "status-label status-" + c;
+      }
       return span;
+    };
+    // long values like "ORE/MME/DGR" may wrap after each "/"
+    var fill = function (td, v) {
+      v.split("/").forEach(function (part, i, all) {
+        td.appendChild(document.createTextNode(part + (i < all.length - 1 ? "/" : "")));
+        if (i < all.length - 1) td.appendChild(document.createElement("wbr"));
+      });
     };
 
     var load = function () {
@@ -371,8 +388,10 @@
               if (i === statusIdx && v) {
                 td.appendChild(statusLabel(v));
                 if (doneValues.indexOf(key(v)) > -1) tr.className = "is-done";
+              } else if (v) {
+                fill(td, v);
               } else {
-                td.textContent = v || "—";
+                td.textContent = "—";
               }
               tr.appendChild(td);
             });

@@ -89,9 +89,11 @@ be read.
 
 Settings, as attributes on the `<table>` in the page (by the sheet's header text, not in the code):
 - `data-status-column="Status"`: that column is shown as coloured labels;
-- `data-status-colors="Done: green; Open: amber; ..."`: colour of each status (green, amber, blue,
-  red, grey, purple; any other status is plain). The sheet's own cell colours can't be read through
-  the public link, so set the colours here;
+- `data-status-colors="Done: green; Open: amber; ..."`: colour of each status, as a name (green,
+  amber, blue, red, grey, purple: Google Sheets' default chip colours) or a hex code copied from the
+  sheet (`Pending: #ffe5a0`); any other status is plain text. The sheet's own colours can't be read
+  through the public link, so set them here. In Sheets: select the cell → Data validation → the
+  colour next to each option shows its code under "Custom";
 - `data-done-status="Done; Completed"`: rows with these statuses are shown as done;
 - `data-group-by="When"` (Technical nights plan): rows with the same value go under one heading line.
 
