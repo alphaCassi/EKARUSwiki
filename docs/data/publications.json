@@ -258,6 +258,23 @@
       "verified_by": [
         "SPIE"
       ]
+    },
+    {
+      "title": "Test EKARUS",
+      "authors": [
+        "Someone"
+      ],
+      "year": 1990,
+      "venue": "Somewhere",
+      "type": "paper",
+      "doi": "",
+      "url": "",
+      "related": false,
+      "source": "manual",
+      "verified": false,
+      "verified_by": [],
+      "added": "2026-12-15",
+      "added_by": "Oleksandra Rebrysh"
     }
   ]
 }
