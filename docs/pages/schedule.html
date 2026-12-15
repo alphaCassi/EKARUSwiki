@@ -36,49 +36,25 @@
     </nav>
 
     <main class="main" id="main">
-      <div data-lang-block="en" lang="en"><!-- lang:en -->
       <h1>Technical nights plan</h1>
+      <!-- The plan below is replaced by the live plan from the Google spreadsheet in the link
+           at the bottom (data-nights-file). To use another spreadsheet, change only that link.
+           Columns read: Action Item, When, Status, Observers, Notes (Notes shown only if filled in).
+           Rows with the same "When" are grouped under one date line.
+           The rows below are shown if the spreadsheet can't be read. -->
       <section class="panel">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th scope="col">Dates</th><th scope="col">Activity</th><th scope="col">Status</th></tr></thead>
-            <tbody>
-              <tr><td>31 Aug – 1 Sep 2026</td><td>Official first light</td><td>Done</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="empty mt">Tab completion is in progress.</p>
-      </section><!-- /lang:en --></div>
-
-      <!-- ========== Italiano ========== -->
-      <div data-lang-block="it" lang="it"><!-- lang:it -->
-      <h1>Piano delle notti tecniche</h1>
-      <section class="panel">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th scope="col">Date</th><th scope="col">Attività</th><th scope="col">Stato</th></tr></thead>
-            <tbody>
-              <tr><td>31 ago – 1 set 2026</td><td>Prima luce ufficiale</td><td>Fatto</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="empty mt">La compilazione di questa pagina è in corso.</p>
-      </section><!-- /lang:it --></div>
-
-      <!-- ========== Français ========== -->
-      <div data-lang-block="fr" lang="fr"><!-- lang:fr -->
-      <h1>Plan des nuits techniques</h1>
-      <section class="panel">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th scope="col">Dates</th><th scope="col">Activité</th><th scope="col">Statut</th></tr></thead>
-            <tbody>
-              <tr><td>31 août – 1er sept. 2026</td><td>Première lumière officielle</td><td>Terminé</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="empty mt">Cette page est en cours de rédaction.</p>
-      </section><!-- /lang:fr --></div>
+      <div class="table-wrap">
+        <table class="nights-table" data-nights-table>
+          <thead><tr><th scope="col">Activity</th><th scope="col">Observers</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr class="nights-when"><th scope="rowgroup" colspan="3">31/08/2026-01/09/2026</th></tr>
+            <tr class="is-done"><td>Official first light</td><td>—</td><td>Done</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="source" data-nights-source></p>
+      <p class="mt"><a class="ext" data-nights-file href="https://docs.google.com/spreadsheets/d/1gLNpTauWF1EJSxSaaK0yuRtilucEPdySKYHfA_1-6kY/edit?usp=sharing" target="_blank" rel="noopener">EKARUS technical nights spreadsheet</a></p>
+      </section>
     </main>
 
     <nav class="side-nav nav-right" aria-label="Activities">

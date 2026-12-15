@@ -358,6 +358,92 @@
     document.addEventListener("visibilitychange", function () { if (!document.hidden) loadTodo(); });
   }
 
+  /* ---------- Technical nights plan: the plan comes live from the Google spreadsheet linked on
+     the page (pages/schedule.html, data-nights-file), like the To-do page. Rows with the same
+     "When" are grouped under one date line. Read again every minute while the page is open. */
+  var nightsLink = document.querySelector("[data-nights-file]");
+  var nightsTable = document.querySelector("[data-nights-table]");
+  var nightsId = nightsLink && (nightsLink.getAttribute("href").match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/) || [])[1];
+  if (nightsTable && nightsId && window.fetch) {
+    var TN = window.ekarusT || function (x, v) { if (v) Object.keys(v).forEach(function (k) { x = x.split("{" + k + "}").join(v[k]); }); return x; };
+    var nightsGid = (nightsLink.getAttribute("href").match(/[#?&]gid=(\d+)/) || [])[1];
+    var nightsCsv = "https://docs.google.com/spreadsheets/d/" + nightsId + "/gviz/tq?tqx=out:csv" + (nightsGid ? "&gid=" + nightsGid : "");
+    var nightsNote = document.querySelector("[data-nights-source]");
+    var NCOLS = [                                 // column on the page: names accepted in the sheet
+      ["Activity", ["action item", "activity", "action", "task", "item", "description"]],
+      ["Observers", ["observers", "observer", "who", "people"]],
+      ["Status", ["status", "state"]],
+      ["Notes", ["notes", "note", "comments", "comment", "remarks"]]
+    ];
+    var WHEN = ["when", "dates", "date", "nights", "night"];
+
+    var showNightsNote = function (text) {
+      if (!nightsNote) return;
+      nightsNote.textContent = text + " ";
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "linklike";
+      b.textContent = TN("Refresh now");
+      b.addEventListener("click", loadNights);
+      nightsNote.appendChild(b);
+    };
+    var loadNights = function () {
+      fetch(nightsCsv + "&t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (text) {
+          var rows = parseCSV(text).filter(function (r) { return r.some(function (c) { return c.trim(); }); });
+          if (!rows.length) throw new Error("empty");
+          var head = rows.shift().map(function (h) { return h.trim().toLowerCase(); });
+          var find = function (names) { var idx = -1; names.some(function (n) { idx = head.indexOf(n); return idx > -1; }); return idx; };
+          var whenIdx = find(WHEN);
+          var cols = NCOLS.map(function (c) { return { label: c[0], idx: find(c[1]) }; });
+          if (cols[0].idx === -1) cols[0].idx = 0;          // no "Action Item" header: use the first column
+          cols = cols.filter(function (c) {                 // Notes only when the sheet has some
+            return c.label !== "Notes" || (c.idx > -1 && rows.some(function (r) { return (r[c.idx] || "").trim(); }));
+          });
+
+          var thead = nightsTable.tHead, tr0 = document.createElement("tr");
+          cols.forEach(function (c) {
+            var th = document.createElement("th"); th.scope = "col"; th.textContent = TN(c.label); tr0.appendChild(th);
+          });
+          thead.textContent = ""; thead.appendChild(tr0);
+          var body = nightsTable.tBodies[0];
+          body.textContent = "";
+          var lastWhen = null;
+          rows.forEach(function (r) {
+            if (!(r[cols[0].idx] || "").trim()) return;
+            var when = whenIdx > -1 ? (r[whenIdx] || "").trim() : "";
+            if (whenIdx > -1 && when !== lastWhen) {        // date line for each new period
+              var trw = document.createElement("tr"), thw = document.createElement("th");
+              trw.className = "nights-when";
+              thw.scope = "rowgroup"; thw.colSpan = cols.length;
+              thw.textContent = when || TN("Date to be decided");
+              trw.appendChild(thw); body.appendChild(trw);
+              lastWhen = when;
+            }
+            var tr = document.createElement("tr");
+            cols.forEach(function (c) {
+              var v = c.idx > -1 ? (r[c.idx] || "").trim() : "";
+              if (c.label === "Status" && /^(done|completed|closed)$/i.test(v)) tr.className = "is-done";
+              var td = document.createElement("td");
+              td.textContent = v || "—";               // textContent: sheet text is never run as HTML
+              tr.appendChild(td);
+            });
+            body.appendChild(tr);
+          });
+          showNightsNote(TN("Read from the EKARUS technical nights spreadsheet at {time}; checked again every minute.",
+            { time: new Date().toLocaleTimeString(document.documentElement.lang || undefined,
+                                                    { hour: "2-digit", minute: "2-digit", second: "2-digit" }) }));
+        })
+        .catch(function () {
+          showNightsNote(TN("Couldn't read the spreadsheet; showing the last saved list."));
+        });
+    };
+    loadNights();
+    setInterval(loadNights, 60 * 1000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) loadNights(); });
+  }
+
   /* ---------- helpers */
   function parseCSV(text) {
     var rows = [], row = [], field = "", inQuotes = false;

@@ -150,6 +150,11 @@
     "Notes": { it: "Note", fr: "Notes" },
     "Read from the EKARUS To-do spreadsheet at {time}; checked again every minute.": { it: "Letto dal foglio di calcolo delle cose da fare alle {time}; ricontrollato ogni minuto.", fr: "Lu depuis le tableur des tâches à {time}" + NB + "; vérifié à nouveau chaque minute." },
     "Refresh now": { it: "Aggiorna ora", fr: "Actualiser" },
+    "Activity": { it: "Attività", fr: "Activité" },
+    "Observers": { it: "Osservatori", fr: "Observateurs" },
+    "Date to be decided": { it: "Data da definire", fr: "Date à définir" },
+    "EKARUS technical nights spreadsheet": { it: "Foglio di calcolo delle notti tecniche EKARUS", fr: "Tableur des nuits techniques EKARUS" },
+    "Read from the EKARUS technical nights spreadsheet at {time}; checked again every minute.": { it: "Letto dal foglio di calcolo delle notti tecniche alle {time}; ricontrollato ogni minuto.", fr: "Lu depuis le tableur des nuits techniques à {time}" + NB + "; vérifié à nouveau chaque minute." },
     "Couldn't read the spreadsheet; showing the last saved list.": { it: "Impossibile leggere il foglio di calcolo; viene mostrato l’ultimo elenco salvato.", fr: "Impossible de lire le tableur" + NB + "; affichage de la dernière liste enregistrée." },
 
     // ---------- publications

@@ -86,6 +86,15 @@ link". The first sheet is read, or the one given by `gid=` in the link. Columns 
 Owner, Due, Status and, if filled in, Notes; "Done" in Status shows the row as done. The rows
 written in `todo.html` are shown only if the spreadsheet can't be read.
 
+## Technical nights plan
+
+Works like the To-do list: `pages/schedule.html` reads its plan live from the Google spreadsheet
+linked at the bottom of the page (the link with `data-nights-file`); to use another spreadsheet,
+change only that link. Same sharing rule ("Anyone with the link"). Columns recognised: Action Item,
+When, Status, Observers and, if filled in, Notes. Rows with the same "When" are grouped under one
+date line, in the order of the spreadsheet; "Done" in Status shows the row as done. The rows
+written in `schedule.html` are shown only if the spreadsheet can't be read.
+
 ## Publications
 
 The list on the Publications page is `data/publications.json`. It is kept up to date in two ways.
