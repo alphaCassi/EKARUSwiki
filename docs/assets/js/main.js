@@ -278,63 +278,107 @@
     show(location.hash.slice(1), false);
   });
 
-  /* ---------- To-do page: the list comes live from the Google spreadsheet linked on the page.
-     The spreadsheet's address is only in that link (pages/todo.html, data-todo-file); the
-     first sheet is read, or the one given by "gid=" in the link. Read again every 2 minutes
+  /* ---------- Live tables from Google spreadsheets (To-do page, Technical nights plan).
+     Each table with data-sheet-table is filled from the spreadsheet link (data-sheet-file) in the
+     same section; the note goes in data-sheet-source. Every column of the sheet is shown, in the
+     sheet's order, with the sheet's own header (translated when the dictionary has it), so new
+     columns appear by themselves. Optional settings on the table, all by the sheet's header text:
+       data-group-by="When"            rows with the same value go under one heading line
+       data-status-column="Status"     that column is shown as a coloured label
+       data-status-colors="Done: green; Pending: amber"   colours: green, amber, blue, red, grey, purple
+       data-done-status="Done"         rows with this status are shown as done (struck through)
+     The first sheet is read, or the one given by "gid=" in the link. Read again every minute
      while the page is open, and whenever the page comes back into view. */
-  var todoLink = document.querySelector("[data-todo-file]");
-  var todoTable = document.querySelector("[data-todo-table]");
-  var sheetId = todoLink && (todoLink.getAttribute("href").match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/) || [])[1];
-  if (todoTable && sheetId && window.fetch) {
+  Array.prototype.forEach.call(document.querySelectorAll("[data-sheet-table]"), function (table) {
+    var box = table.closest("section, main") || document;
+    var link = box.querySelector("[data-sheet-file]");
+    var note = box.querySelector("[data-sheet-source]");
+    var id = link && (link.getAttribute("href").match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/) || [])[1];
+    if (!id || !window.fetch) return;
     var T = window.ekarusT || function (x, v) { if (v) Object.keys(v).forEach(function (k) { x = x.split("{" + k + "}").join(v[k]); }); return x; };
-    var gid = (todoLink.getAttribute("href").match(/[#?&]gid=(\d+)/) || [])[1];
-    var csvUrl = "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?tqx=out:csv" + (gid ? "&gid=" + gid : "");
-    var todoNote = document.querySelector("[data-todo-source]");
-    var COLS = [                                  // column on the page: names accepted in the sheet
-      ["Task", ["task", "to do", "todo", "item", "action", "description"]],
-      ["Owner", ["owner", "who", "responsible", "assignee", "assigned to"]],
-      ["Due", ["due", "deadline", "due date", "date"]],
-      ["Status", ["status", "state"]],
-      ["Notes", ["notes", "note", "comments", "comment", "remarks"]]
-    ];
+    var gid = (link.getAttribute("href").match(/[#?&]gid=(\d+)/) || [])[1];
+    // headers=1: the first row is always the header row
+    var csvUrl = "https://docs.google.com/spreadsheets/d/" + id + "/gviz/tq?tqx=out:csv&headers=1" + (gid ? "&gid=" + gid : "");
+    var key = function (x) { return String(x || "").trim().toLowerCase(); };
+    var list = function (attr) { return (table.getAttribute(attr) || "").split(/[;,]/).map(key).filter(Boolean); };
+    var groupBy = key(table.getAttribute("data-group-by"));
+    var statusCol = key(table.getAttribute("data-status-column"));
+    var doneValues = list("data-done-status");
+    var colours = {};
+    (table.getAttribute("data-status-colors") || "").split(";").forEach(function (pair) {
+      var kv = pair.split(":");
+      if (kv.length === 2 && key(kv[0])) colours[key(kv[0])] = key(kv[1]);
+    });
 
-    var loadTodo = function () {
+    var showNote = function (text) {
+      if (!note) return;
+      note.textContent = text + " ";
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "linklike";
+      b.textContent = T("Refresh now");
+      b.addEventListener("click", load);
+      note.appendChild(b);
+    };
+    var cell = function (tag, text) { var c = document.createElement(tag); c.textContent = text; return c; };
+    var statusLabel = function (v) {
+      var span = cell("span", v);                       // textContent: sheet text is never run as HTML
+      span.className = "status-label status-" + (colours[key(v)] || "none");
+      return span;
+    };
+
+    var load = function () {
       fetch(csvUrl + "&t=" + Date.now(), { cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
         .then(function (text) {
-          var rows = parseCSV(text).filter(function (r) { return r.some(function (c) { return c.trim(); }); });
+          // invisible characters (zero-width spaces) count as empty
+          var rows = parseCSV(text).map(function (r) {
+            return r.map(function (c) { return c.replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").trim(); });
+          }).filter(function (r) { return r.some(function (c) { return c; }); });
           if (!rows.length) throw new Error("empty");
-          var head = rows.shift().map(function (h) { return h.trim().toLowerCase(); });
-          var cols = COLS.map(function (c) {
-            var idx = -1;
-            c[1].some(function (name) { idx = head.indexOf(name); return idx > -1; });
-            return { label: c[0], idx: idx };
+          var head = rows.shift();
+          var groupIdx = groupBy ? head.map(key).indexOf(groupBy) : -1;
+          var statusIdx = statusCol ? head.map(key).indexOf(statusCol) : -1;
+          // every column that has a header or some content, except the grouping one
+          var cols = [];
+          head.forEach(function (h, i) {
+            if (i === groupIdx) return;
+            if (h || rows.some(function (r) { return (r[i] || "").trim(); })) cols.push(i);
           });
-          if (cols[0].idx === -1) cols[0].idx = 0;            // no "Task" header: use the first column
-          // show Notes only when the sheet has some
-          cols = cols.filter(function (c) {
-            return c.label !== "Notes" || (c.idx > -1 && rows.some(function (r) { return (r[c.idx] || "").trim(); }));
-          });
-          var thead = todoTable.tHead, tr0 = document.createElement("tr");
-          cols.forEach(function (c) {
-            var th = document.createElement("th"); th.scope = "col"; th.textContent = T(c.label); tr0.appendChild(th);
-          });
-          thead.textContent = ""; thead.appendChild(tr0);
-          var body = todoTable.tBodies[0];
+
+          var tr0 = document.createElement("tr");
+          cols.forEach(function (i) { var th = cell("th", T(head[i])); th.scope = "col"; tr0.appendChild(th); });
+          table.tHead.textContent = ""; table.tHead.appendChild(tr0);
+          var body = table.tBodies[0];
           body.textContent = "";
+          var last = null;
           rows.forEach(function (r) {
-            if (!(r[cols[0].idx] || "").trim()) return;
+            if (!cols.some(function (i) { return (r[i] || "").trim(); })) return;
+            if (groupIdx > -1) {
+              var g = (r[groupIdx] || "").trim();
+              if (g !== last) {                        // heading line for each new group
+                var trg = document.createElement("tr"), thg = cell("th", g || T("Date to be decided"));
+                trg.className = "sheet-group";
+                thg.scope = "rowgroup"; thg.colSpan = cols.length;
+                trg.appendChild(thg); body.appendChild(trg);
+                last = g;
+              }
+            }
             var tr = document.createElement("tr");
-            cols.forEach(function (c) {
-              var v = c.idx > -1 ? (r[c.idx] || "").trim() : "";
-              if (c.label === "Status" && /^(done|completed|closed)$/i.test(v)) tr.className = "is-done";
+            cols.forEach(function (i) {
+              var v = (r[i] || "").trim();
               var td = document.createElement("td");
-              td.textContent = v || "—";               // textContent: sheet text is never run as HTML
+              if (i === statusIdx && v) {
+                td.appendChild(statusLabel(v));
+                if (doneValues.indexOf(key(v)) > -1) tr.className = "is-done";
+              } else {
+                td.textContent = v || "—";
+              }
               tr.appendChild(td);
             });
             body.appendChild(tr);
           });
-          showNote(T("Read from the EKARUS To-do spreadsheet at {time}; checked again every minute.",
+          showNote(T("Read from the spreadsheet at {time}; checked again every minute.",
             { time: new Date().toLocaleTimeString(document.documentElement.lang || undefined,
                                                     { hour: "2-digit", minute: "2-digit", second: "2-digit" }) }));
         })
@@ -342,107 +386,21 @@
           showNote(T("Couldn't read the spreadsheet; showing the last saved list."));
         });
     };
-    // note under the table, with a button to read the spreadsheet again right away
-    var showNote = function (text) {
-      if (!todoNote) return;
-      todoNote.textContent = text + " ";
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "linklike";
-      b.textContent = T("Refresh now");
-      b.addEventListener("click", loadTodo);
-      todoNote.appendChild(b);
-    };
-    loadTodo();
-    setInterval(loadTodo, 60 * 1000);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) loadTodo(); });
-  }
-
-  /* ---------- Technical nights plan: the plan comes live from the Google spreadsheet linked on
-     the page (pages/schedule.html, data-nights-file), like the To-do page. Rows with the same
-     "When" are grouped under one date line. Read again every minute while the page is open. */
-  var nightsLink = document.querySelector("[data-nights-file]");
-  var nightsTable = document.querySelector("[data-nights-table]");
-  var nightsId = nightsLink && (nightsLink.getAttribute("href").match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/) || [])[1];
-  if (nightsTable && nightsId && window.fetch) {
-    var TN = window.ekarusT || function (x, v) { if (v) Object.keys(v).forEach(function (k) { x = x.split("{" + k + "}").join(v[k]); }); return x; };
-    var nightsGid = (nightsLink.getAttribute("href").match(/[#?&]gid=(\d+)/) || [])[1];
-    var nightsCsv = "https://docs.google.com/spreadsheets/d/" + nightsId + "/gviz/tq?tqx=out:csv" + (nightsGid ? "&gid=" + nightsGid : "");
-    var nightsNote = document.querySelector("[data-nights-source]");
-    var NCOLS = [                                 // column on the page: names accepted in the sheet
-      ["Activity", ["action item", "activity", "action", "task", "item", "description"]],
-      ["Observers", ["observers", "observer", "who", "people"]],
-      ["Status", ["status", "state"]],
-      ["Notes", ["notes", "note", "comments", "comment", "remarks"]]
-    ];
-    var WHEN = ["when", "dates", "date", "nights", "night"];
-
-    var showNightsNote = function (text) {
-      if (!nightsNote) return;
-      nightsNote.textContent = text + " ";
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "linklike";
-      b.textContent = TN("Refresh now");
-      b.addEventListener("click", loadNights);
-      nightsNote.appendChild(b);
-    };
-    var loadNights = function () {
-      fetch(nightsCsv + "&t=" + Date.now(), { cache: "no-store" })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-        .then(function (text) {
-          var rows = parseCSV(text).filter(function (r) { return r.some(function (c) { return c.trim(); }); });
-          if (!rows.length) throw new Error("empty");
-          var head = rows.shift().map(function (h) { return h.trim().toLowerCase(); });
-          var find = function (names) { var idx = -1; names.some(function (n) { idx = head.indexOf(n); return idx > -1; }); return idx; };
-          var whenIdx = find(WHEN);
-          var cols = NCOLS.map(function (c) { return { label: c[0], idx: find(c[1]) }; });
-          if (cols[0].idx === -1) cols[0].idx = 0;          // no "Action Item" header: use the first column
-          cols = cols.filter(function (c) {                 // Notes only when the sheet has some
-            return c.label !== "Notes" || (c.idx > -1 && rows.some(function (r) { return (r[c.idx] || "").trim(); }));
-          });
-
-          var thead = nightsTable.tHead, tr0 = document.createElement("tr");
-          cols.forEach(function (c) {
-            var th = document.createElement("th"); th.scope = "col"; th.textContent = TN(c.label); tr0.appendChild(th);
-          });
-          thead.textContent = ""; thead.appendChild(tr0);
-          var body = nightsTable.tBodies[0];
-          body.textContent = "";
-          var lastWhen = null;
-          rows.forEach(function (r) {
-            if (!(r[cols[0].idx] || "").trim()) return;
-            var when = whenIdx > -1 ? (r[whenIdx] || "").trim() : "";
-            if (whenIdx > -1 && when !== lastWhen) {        // date line for each new period
-              var trw = document.createElement("tr"), thw = document.createElement("th");
-              trw.className = "nights-when";
-              thw.scope = "rowgroup"; thw.colSpan = cols.length;
-              thw.textContent = when || TN("Date to be decided");
-              trw.appendChild(thw); body.appendChild(trw);
-              lastWhen = when;
-            }
-            var tr = document.createElement("tr");
-            cols.forEach(function (c) {
-              var v = c.idx > -1 ? (r[c.idx] || "").trim() : "";
-              if (c.label === "Status" && /^(done|completed|closed)$/i.test(v)) tr.className = "is-done";
-              var td = document.createElement("td");
-              td.textContent = v || "—";               // textContent: sheet text is never run as HTML
-              tr.appendChild(td);
-            });
-            body.appendChild(tr);
-          });
-          showNightsNote(TN("Read from the EKARUS technical nights spreadsheet at {time}; checked again every minute.",
-            { time: new Date().toLocaleTimeString(document.documentElement.lang || undefined,
-                                                    { hour: "2-digit", minute: "2-digit", second: "2-digit" }) }));
-        })
-        .catch(function () {
-          showNightsNote(TN("Couldn't read the spreadsheet; showing the last saved list."));
-        });
-    };
-    loadNights();
-    setInterval(loadNights, 60 * 1000);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) loadNights(); });
-  }
+    // colour the saved rows too, until the spreadsheet is read
+    if (statusCol) {
+      var savedHead = Array.prototype.map.call(table.tHead.rows[0].cells, function (c) { return key(c.textContent); });
+      var si = savedHead.indexOf(statusCol);
+      Array.prototype.forEach.call(table.tBodies[0].rows, function (tr) {
+        var c = tr.cells[si];
+        if (si > -1 && c && c.tagName === "TD" && c.textContent.trim()) {
+          var v = c.textContent.trim(); c.textContent = ""; c.appendChild(statusLabel(v));
+        }
+      });
+    }
+    load();
+    setInterval(load, 60 * 1000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+  });
 
   /* ---------- helpers */
   function parseCSV(text) {

@@ -39,10 +39,13 @@
       <h1>To do’s</h1>
       <section class="panel">
         <!-- The list below is replaced by the live list from the Google spreadsheet in the link
-             at the bottom (data-todo-file). To use another spreadsheet, change only that link.
+             at the bottom (data-sheet-file). To use another spreadsheet, change only that link.
+             Every column of the sheet is shown. Settings on the table: data-status-column (the column
+             shown as coloured labels), data-status-colors (status: colour; colours green, amber, blue,
+             red, grey, purple), data-done-status (statuses shown as done).
              The rows below are shown if the spreadsheet can't be read. -->
         <div class="table-wrap">
-          <table data-todo-table>
+          <table data-sheet-table data-status-column="Status" data-done-status="Done; Completed" data-status-colors="Done: green; Completed: green; In progress: blue; Ongoing: blue; Open: amber; Pending: amber; To do: amber; Blocked: red; Cancelled: grey; On hold: grey">
             <thead><tr><th scope="col">Task</th><th scope="col">Owner</th><th scope="col">Due</th><th scope="col">Status</th></tr></thead>
             <tbody>
               <tr><td>Custom dichroic procurement (0.1° wedge, 15° AOI): follow up supplier quotations</td><td>—</td><td>—</td><td>Open</td></tr>
@@ -52,8 +55,8 @@
             </tbody>
           </table>
         </div>
-        <p class="source" data-todo-source></p>
-        <p class="mt"><a class="ext" data-todo-file href="https://docs.google.com/spreadsheets/d/1VvPWcZKfvhgCKInqclsl2W2EcVLWb9vOytEDBfsnv6Q/edit?usp=sharing" target="_blank" rel="noopener">EKARUS To-do spreadsheet</a></p>
+        <p class="source" data-sheet-source></p>
+        <p class="mt"><a class="ext" data-sheet-file href="https://docs.google.com/spreadsheets/d/1VvPWcZKfvhgCKInqclsl2W2EcVLWb9vOytEDBfsnv6Q/edit?usp=sharing" target="_blank" rel="noopener">EKARUS To-do spreadsheet</a></p>
       </section>
     </main>
 

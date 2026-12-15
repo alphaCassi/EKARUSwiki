@@ -82,18 +82,24 @@ the next time it's opened (and every 2 minutes while it stays open). To use anot
 change only that link.
 
 The spreadsheet must be a Google Sheets file (not an uploaded .xlsx) shared as "Anyone with the
-link". The first sheet is read, or the one given by `gid=` in the link. Columns recognised: Task,
-Owner, Due, Status and, if filled in, Notes; "Done" in Status shows the row as done. The rows
-written in `todo.html` are shown only if the spreadsheet can't be read.
+link". The first sheet is read, or the one given by `gid=` in the link. Every column is shown, in the
+sheet's order, with the sheet's own header (translated if `assets/js/i18n.js` has it), so a new
+column appears by itself. The rows written in `todo.html` are shown only if the spreadsheet can't
+be read.
+
+Settings, as attributes on the `<table>` in the page (by the sheet's header text, not in the code):
+- `data-status-column="Status"`: that column is shown as coloured labels;
+- `data-status-colors="Done: green; Open: amber; ..."`: colour of each status (green, amber, blue,
+  red, grey, purple; any other status is plain). The sheet's own cell colours can't be read through
+  the public link, so set the colours here;
+- `data-done-status="Done; Completed"`: rows with these statuses are shown as done;
+- `data-group-by="When"` (Technical nights plan): rows with the same value go under one heading line.
 
 ## Technical nights plan
 
-Works like the To-do list: `pages/schedule.html` reads its plan live from the Google spreadsheet
-linked at the bottom of the page (the link with `data-nights-file`); to use another spreadsheet,
-change only that link. Same sharing rule ("Anyone with the link"). Columns recognised: Action Item,
-When, Status, Observers and, if filled in, Notes. Rows with the same "When" are grouped under one
-date line, in the order of the spreadsheet; "Done" in Status shows the row as done. The rows
-written in `schedule.html` are shown only if the spreadsheet can't be read.
+Works like the To-do list (same settings, see above): `pages/schedule.html` reads its plan live
+from the Google spreadsheet linked at the bottom of the page (the link with `data-sheet-file`).
+Rows are grouped by the "When" column (`data-group-by`), in the order of the spreadsheet.
 
 ## Publications
 

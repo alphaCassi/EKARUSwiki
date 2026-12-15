@@ -38,22 +38,24 @@
     <main class="main" id="main">
       <h1>Technical nights plan</h1>
       <!-- The plan below is replaced by the live plan from the Google spreadsheet in the link
-           at the bottom (data-nights-file). To use another spreadsheet, change only that link.
-           Columns read: Action Item, When, Status, Observers, Notes (Notes shown only if filled in).
-           Rows with the same "When" are grouped under one date line.
+           at the bottom (data-sheet-file). To use another spreadsheet, change only that link.
+           Every column of the sheet is shown. Settings on the table: data-group-by (rows with the same
+           value in that column go under one heading line), data-status-column (the column shown as
+           coloured labels), data-status-colors (status: colour; colours green, amber, blue, red, grey,
+           purple), data-done-status (statuses shown as done).
            The rows below are shown if the spreadsheet can't be read. -->
       <section class="panel">
       <div class="table-wrap">
-        <table class="nights-table" data-nights-table>
+        <table data-sheet-table data-group-by="When" data-status-column="Status" data-done-status="Done; Completed" data-status-colors="Done: green; Completed: green; In progress: blue; Ongoing: blue; Open: amber; Pending: amber; To do: amber; Blocked: red; Cancelled: grey; On hold: grey">
           <thead><tr><th scope="col">Activity</th><th scope="col">Observers</th><th scope="col">Status</th></tr></thead>
           <tbody>
-            <tr class="nights-when"><th scope="rowgroup" colspan="3">31/08/2026-01/09/2026</th></tr>
+            <tr class="sheet-group"><th scope="rowgroup" colspan="3">31/08/2026-01/09/2026</th></tr>
             <tr class="is-done"><td>Official first light</td><td>—</td><td>Done</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="source" data-nights-source></p>
-      <p class="mt"><a class="ext" data-nights-file href="https://docs.google.com/spreadsheets/d/1gLNpTauWF1EJSxSaaK0yuRtilucEPdySKYHfA_1-6kY/edit?usp=sharing" target="_blank" rel="noopener">EKARUS technical nights spreadsheet</a></p>
+      <p class="source" data-sheet-source></p>
+      <p class="mt"><a class="ext" data-sheet-file href="https://docs.google.com/spreadsheets/d/1gLNpTauWF1EJSxSaaK0yuRtilucEPdySKYHfA_1-6kY/edit?usp=sharing" target="_blank" rel="noopener">EKARUS technical nights spreadsheet</a></p>
       </section>
     </main>
 

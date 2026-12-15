@@ -606,12 +606,23 @@ code {
 /* ---------- To-do status from the spreadsheet */
 tr.is-done td { color: var(--muted); }
 tr.is-done td:first-child { text-decoration: line-through; }
-/* Technical nights plan: one date line per observing period */
-.nights-table .nights-when th {
+/* Live spreadsheet tables (To-do, Technical nights plan): group heading lines and status labels */
+.sheet-group th {
   text-align: left; color: var(--gold); font-family: var(--font-head); font-weight: 600;
   padding-top: 1.1rem; border-bottom: 1px solid var(--line);
 }
-.nights-table tbody tr:first-child.nights-when th { padding-top: 0.5rem; }
+tbody tr:first-child.sheet-group th { padding-top: 0.5rem; }
+.status-label {
+  display: inline-block; white-space: nowrap; font-size: 0.8rem; font-weight: 600; line-height: 1.5;
+  padding: 0 0.6rem; border-radius: 999px; border: 1px solid currentColor;
+}
+.status-green  { color: #6fdc96; background: rgba(111, 220, 150, 0.12); }
+.status-amber  { color: #ffc46b; background: rgba(255, 196, 107, 0.12); }
+.status-blue   { color: #7fb8ff; background: rgba(127, 184, 255, 0.12); }
+.status-red    { color: #ff8a73; background: rgba(255, 138, 115, 0.12); }
+.status-purple { color: #c9a2ff; background: rgba(201, 162, 255, 0.12); }
+.status-grey, .status-none { color: var(--muted); background: transparent; }
+tr.is-done .status-label { text-decoration: none; }
 
 /* keep the school block compact: crop the photo to a wide band */
 .feature-photo img { width: 100%; max-height: 20rem; object-fit: cover; object-position: center 40%; }
