@@ -37,7 +37,11 @@
     </nav>
 
     <main class="main" id="main">
-      <h1>Publications</h1>
+      <div class="pub-top">
+        <h1>Publications</h1>
+        <button class="btn" type="button" id="pub-add-open">Add a publication</button>
+      </div>
+      <p class="pub-sources">The list is updated automatically every 3 months (1 January, April, July and October) from NASA ADS, SPIE (through Crossref) and arXiv. <span id="pub-checked"></span></p>
       <form class="panel pub-filters" id="pub-filters" role="search" aria-label="Filter publications">
         <div class="pub-filter-row">
           <label class="pub-field pub-search">Search
@@ -78,9 +82,12 @@
       <p class="empty" id="pub-empty" hidden>No publication matches these filters.</p>
       <noscript><p class="empty">The publication list needs JavaScript.</p></noscript>
 
-      <details class="panel pub-add-panel">
-        <summary>Add a publication</summary>
-        <p>The list is updated automatically every 3 months from NASA ADS, SPIE and arXiv. Use this form for a publication that isn’t found there (e.g. a talk, a poster or a paper outside these services).</p>
+      <dialog class="pub-dialog" id="pub-add-dialog" aria-labelledby="pub-add-title">
+        <div class="pub-dialog-head">
+          <h2 id="pub-add-title">Add a publication</h2>
+          <button type="button" class="pub-dialog-close" id="pub-add-close" aria-label="Close">×</button>
+        </div>
+        <p>For a publication that isn’t found automatically, e.g. a talk, a poster or a paper outside these services.</p>
         <p class="pub-add-warning">Publications added by hand are marked <strong>not yet verified</strong> until they are found on a known publisher service (NASA ADS, SPIE, arXiv…). They are checked right away and again at every automatic update, and become verified as soon as they are found.</p>
         <form class="contact-form" id="pub-add" novalidate>
           <fieldset>
@@ -133,7 +140,7 @@
             </div>
           </fieldset>
         </form>
-      </details>
+      </dialog>
     </main>
 
     <nav class="side-nav nav-right" aria-label="Activities">

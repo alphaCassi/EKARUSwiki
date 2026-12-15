@@ -153,6 +153,13 @@
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (store) {
         data = (store.publications || []).filter(function (p) { return p && p.title; });
+        var checked = document.getElementById("pub-checked");
+        if (checked && store.checked) {
+          var d = new Date(store.checked + "T12:00:00");
+          var locale = { it: "it-IT", fr: "fr-FR" }[window.ekarusLang] || "en-GB";
+          checked.textContent = T("Last check: {date}.", { date: isNaN(d) ? store.checked :
+            d.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) });
+        }
         fillMenus();
         update();
       })
@@ -164,7 +171,16 @@
 
   // ---- "Add a publication": sent to the EKARUSwiki server, which checks it and adds it to the list
   var addForm = document.getElementById("pub-add");
-  if (!addForm) return;
+  var dialog = document.getElementById("pub-add-dialog");
+  var openBtn = document.getElementById("pub-add-open");
+  if (!addForm || !dialog || !openBtn) return;
+  openBtn.addEventListener("click", function () {
+    if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
+    addForm.elements.title.focus();
+  });
+  function closeDialog() { if (dialog.close) dialog.close(); else dialog.removeAttribute("open"); }
+  document.getElementById("pub-add-close").addEventListener("click", closeDialog);
+  dialog.addEventListener("click", function (e) { if (e.target === dialog) closeDialog(); });  // click outside
   var msg = document.getElementById("pub-add-message");
   var server = ((window.EKARUS_CONFIG || {}).serverUrl || "").replace(/\/$/, "");
   function say(state, text) { msg.setAttribute("data-state", state); msg.textContent = text; }
