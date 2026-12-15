@@ -823,6 +823,19 @@ tr.is-done td:first-child { text-decoration: line-through; }
 .pub-more[open] summary { display: none; }
 .pub-venue { font-size: var(--fs-sm); color: var(--muted); margin: 0; max-width: none; }
 
+/* Publications: verification status and the "Add a publication" form */
+.pub-verified { color: #6fdc96; border-color: #6fdc96; }
+.pub-pending  { color: #ffc46b; border-color: #ffc46b; }
+.pub-note { margin: 0.2rem 0 0; font-size: var(--fs-sm); color: var(--muted); }
+.pub-unverified .pub-note { color: #ffc46b; }
+.pub-add-panel { margin-top: 2rem; }
+.pub-add-panel > summary { cursor: pointer; font-weight: 600; }
+.pub-add-panel fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 1rem; min-width: 0; }
+.pub-add-warning { border-left: 3px solid #ffc46b; padding-left: 0.75rem; }
+.pub-add-panel .field-row { align-items: end; }
+.pub-add-panel .field { min-width: 0; }
+.pub-add-panel input, .pub-add-panel select, .pub-add-panel textarea { box-sizing: border-box; }
+
 /* ---------- Home: pictures from the admin page */
 .home-picture { padding: 0.75rem; margin: 0 0 var(--gap); }
 .home-picture img { width: 100%; max-height: 22rem; object-fit: cover; border-radius: var(--radius); }

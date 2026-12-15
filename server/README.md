@@ -36,7 +36,10 @@ ekaruswiki/accounts.py      Sign-in links for the team; observer register, confi
 ekaruswiki/admin.py         Admin: overview, messages, team members, wiki content, observer accounts
 ekaruswiki/team.py          Who is on the EKARUS team (sign-in without password)
 ekaruswiki/wiki_pages.py    Telescope / Bench / Team pages read from the wiki for observers
-ekaruswiki/api.py           /api/contact for the wiki's forms (CORS, spam trap, rate limit)
+ekaruswiki/api.py           /api/contact for the wiki's forms and /api/publications for
+                            publications added by hand (CORS, spam trap, rate limit)
+ekaruswiki/pubcheck.py      Looks publications up on NASA ADS, Crossref (SPIE), DataCite and arXiv;
+                            shared with the quarterly GitHub Action (standard library only)
 ekaruswiki/schedule/        Observation schedule (the site at /)
     views.py                  calendar, dashboard, info pages, new proposal, withdraw
     admin.py                  review and decide, cancel allocations, open/close nights
@@ -95,7 +98,8 @@ py -c "import email,glob,os; f=max(glob.glob('instance/outbox/*.eml'),key=os.pat
 
 ## Connect the wiki (GitHub token)
 
-*Home page content* (and the offline copy of the team list) commit to the wiki repository:
+*Home page content*, publications added by hand on the Publications page (and the offline copy
+of the team list) commit to the wiki repository:
 
 1. GitHub: profile picture → Settings → Developer settings → Personal access tokens →
    **Fine-grained tokens** → Generate new token. Repository access: only `EKARUSwiki`.
@@ -104,6 +108,10 @@ py -c "import email,glob,os; f=max(glob.glob('instance/outbox/*.eml'),key=os.pat
    `WIKI_URL=https://alphacassi.github.io/EKARUSwiki/`. Restart the server.
 
 Keep the token only in `.env` (never in git).
+
+Publications added by hand are checked on Crossref, DataCite and arXiv; also on NASA ADS if
+`ADS_TOKEN` is set in `.env` (the same token as the repository secret, see `docs/README.md`,
+"Publications"). Without `GITHUB_TOKEN` the form answers that publications can't be added.
 
 ## Permanent setup on Linux
 

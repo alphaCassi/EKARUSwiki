@@ -14,6 +14,7 @@ assets/js/config.js   Site settings (admin e-mail, home page)
 assets/js/users.js    Registered users (hashed e-mails) – edit with the tool below
 assets/js/gate.js     Sends visitors who haven't signed in to index.html
 assets/js/main.js     Sign-in, request access, sign-out, bench subsystem switching
+data/publications.json  Publications list (updated automatically, see "Publications")
 assets/img/           Logo (dark version), favicon, schematics (WebP)
 assets/img/partners/  Partner logos shown in the footer of every page
 assets/fonts/         Barlow font files (SIL Open Font License)
@@ -48,8 +49,9 @@ tools/manage_users.py Add / remove / list registered users
 - Right (activities): Observation schedule (Technical nights plan, and the Calendar & proposals
   site on the server), OAO school, Publications, To do's, Contact us.
 - **Publications** (`pages/publications.html`): searchable list with filters (year, author, type,
-  works that only mention EKARUS) and sorting. The entries are in `assets/js/publications-data.js`:
-  copy one `{ ... }` block to add a publication (instructions at the top of the file).
+  works that only mention EKARUS) and sorting. The list is `data/publications.json`, updated
+  automatically every 3 months; team members can add a publication with the form on the page.
+  See "Publications" below.
 - The menus are written in every page: when you add or rename a page, update them in all files.
 
 ## Signing in
@@ -83,6 +85,50 @@ The spreadsheet must be a Google Sheets file (not an uploaded .xlsx) shared as "
 link". The first sheet is read, or the one given by `gid=` in the link. Columns recognised: Task,
 Owner, Due, Status and, if filled in, Notes; "Done" in Status shows the row as done. The rows
 written in `todo.html` are shown only if the spreadsheet can't be read.
+
+## Publications
+
+The list on the Publications page is `data/publications.json`. It is kept up to date in two ways.
+
+**Automatic check, every 3 months.** The GitHub Action `.github/workflows/publications.yml`
+runs on 1 January, April, July and October (05:17 UTC). The script
+`.github/scripts/update_publications.py` searches
+- NASA ADS (articles, SPIE proceedings, arXiv; needs the `ADS_TOKEN` secret, see below),
+- Crossref (DOIs of journals and SPIE proceedings),
+- arXiv (preprints)
+
+for works that mention EKARUS in the title, abstract or text, and
+- adds the new ones (works that mention EKARUS only in the abstract or text are marked "Mentions EKARUS"),
+- fills in the DOI when a listed preprint or talk has since been published,
+- checks again the publications added by hand that aren't verified yet,
+- writes the date of the check (`checked`), commits the file, and GitHub Pages shows it a minute later.
+
+To run it at any time: GitHub → **Actions** → "Update publications" → **Run workflow**. The log
+lists what was added, filled in and verified.
+
+**NASA ADS token (once).** Without it the check still runs, with Crossref and arXiv only.
+1. Sign in at https://ui.adsabs.harvard.edu → Account → Settings → **API Token** → Generate.
+2. GitHub repository → Settings → Secrets and variables → **Actions** → New repository secret:
+   name `ADS_TOKEN`, value the token.
+
+**Added by hand.** The "Add a publication" form on the page (title, authors, where and when
+published, type, DOI or link) is for publications that aren't on NASA ADS, SPIE or arXiv, such as
+a talk or a poster. Only signed-in team members can use it, and it needs the EKARUSwiki server
+with its GitHub token (`server/README.md`). The server looks the publication up right away:
+- found on a service (same DOI and title, or a closely matching title): saved as verified;
+- not found: saved with the badge "Added by hand, not yet verified" and a note that it requires
+  verification on known publisher services; every automatic check looks again, and marks it
+  verified when a service has it.
+The admins get an e-mail for each publication added by hand.
+
+**Editing by hand.** You can also edit `data/publications.json` directly on GitHub: one `{ ... }`
+block per publication (`title`, `authors` as "Surname, Initials", `year`, `venue`, `type`: paper,
+proceedings, preprint, poster or talk, `doi` or `url`, `related`: true for works that only
+mention EKARUS). To remove a wrong entry for good, delete its block and put its DOI (or its title,
+if it has no DOI) in the `excluded` list, so the automatic check doesn't add it again.
+
+Note: GitHub pauses scheduled Actions in a repository with no activity (commits) for 60 days, and
+says so on the Actions page and by e-mail. If that happens, click **Enable workflow** there.
 
 ## Publishing on GitHub Pages
 

@@ -1,0 +1,15 @@
+A publication was added to the wiki by {{ who }} ({{ email }}).
+
+Title: {{ entry.title }}
+Authors: {{ entry.authors|join('; ') }}
+Published in: {{ entry.venue }}, {{ entry.year }}
+DOI: {{ entry.doi or '—' }}{% if entry.url %}
+Link: {{ entry.url }}{% endif %}
+
+{% if entry.verified %}Verified automatically on: {{ entry.verified_by|join(', ') }}.
+{% else %}Not found on NASA ADS, Crossref (SPIE) or arXiv yet: it's listed as "not yet verified"
+and checked again at the next automatic update (every 3 months).
+{% endif %}
+To remove it, delete it from docs/data/publications.json in the wiki repository.
+
+EKARUSwiki

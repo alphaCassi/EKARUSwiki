@@ -14,7 +14,6 @@
   <script src="../assets/js/config.js" defer></script>
   <script src="../assets/js/i18n.js" defer></script>
   <script src="../assets/js/main.js" defer></script>
-  <script src="../assets/js/publications-data.js" defer></script>
   <script src="../assets/js/publications.js" defer></script>
 </head>
 <body>
@@ -57,6 +56,7 @@
               <option value="">All types</option>
               <option value="paper">Refereed papers</option>
               <option value="proceedings">Proceedings</option>
+              <option value="preprint">Preprints</option>
               <option value="poster">Posters</option>
               <option value="talk">Talks</option>
             </select>
@@ -77,7 +77,63 @@
       <ol class="pub-list" id="pub-list"></ol>
       <p class="empty" id="pub-empty" hidden>No publication matches these filters.</p>
       <noscript><p class="empty">The publication list needs JavaScript.</p></noscript>
-      <p class="source">To add a publication, edit <code>assets/js/publications-data.js</code>. Sources: SPIE Astronomical Telescopes + Instrumentation 2026, HAL, Zenodo.</p>
+
+      <details class="panel pub-add-panel">
+        <summary>Add a publication</summary>
+        <p>The list is updated automatically every 3 months from NASA ADS, SPIE and arXiv. Use this form for a publication that isn’t found there (e.g. a talk, a poster or a paper outside these services).</p>
+        <p class="pub-add-warning">Publications added by hand are marked <strong>not yet verified</strong> until they are found on a known publisher service (NASA ADS, SPIE, arXiv…). They are checked right away and again at every automatic update, and become verified as soon as they are found.</p>
+        <form class="contact-form" id="pub-add" novalidate>
+          <fieldset>
+            <div class="field">
+              <label for="pa-title">Title</label>
+              <input id="pa-title" name="title" type="text" maxlength="400" required>
+            </div>
+            <div class="field">
+              <label for="pa-authors">Authors <span class="hint">one per line or separated by “;”, as Surname, Initials</span></label>
+              <textarea id="pa-authors" name="authors" rows="3" required placeholder="Héritier, C. T.; Rossi, M."></textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="pa-venue">Where published <span class="hint">journal, conference, repository</span></label>
+                <input id="pa-venue" name="venue" type="text" maxlength="300" required>
+              </div>
+              <div class="field">
+                <label for="pa-year">Year</label>
+                <input id="pa-year" name="year" type="number" min="1990" max="2100" step="1" required>
+              </div>
+              <div class="field">
+                <label for="pa-type">Type</label>
+                <select id="pa-type" name="type">
+                  <option value="paper">Refereed paper</option>
+                  <option value="proceedings">Proceedings</option>
+                  <option value="preprint">Preprint</option>
+                  <option value="poster">Poster</option>
+                  <option value="talk">Talk</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="pa-doi">DOI <span class="hint">if it has one</span></label>
+                <input id="pa-doi" name="doi" type="text" maxlength="200" placeholder="10.1117/12.3102925">
+              </div>
+              <div class="field">
+                <label for="pa-url">Link <span class="hint">if there is no DOI</span></label>
+                <input id="pa-url" name="url" type="url" maxlength="500" placeholder="https://">
+              </div>
+            </div>
+            <!-- spam trap: hidden from people, bots fill it in -->
+            <div class="trap" aria-hidden="true">
+              <label for="pa-website">Website</label>
+              <input id="pa-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="form-actions">
+              <button class="btn" type="submit">Add publication</button>
+              <p class="form-message" id="pub-add-message" role="status" aria-live="polite"></p>
+            </div>
+          </fieldset>
+        </form>
+      </details>
     </main>
 
     <nav class="side-nav nav-right" aria-label="Activities">

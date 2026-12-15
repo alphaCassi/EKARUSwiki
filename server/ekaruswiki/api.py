@@ -7,6 +7,8 @@ POST /api/contact   {kind: "contact"|"access", name (contact) or first_name + la
   - "access":  a request to be registered on the wiki
   - "website" is a hidden field people never fill in; bots do (spam trap)
 The message is stored for the admin page and e-mailed to the admins.
+POST /api/publications {email, title, authors, venue, year, type, doi, url, website}
+  - a publication added by hand on the Publications page (see add_publication)
 """
 import hashlib
 import re
@@ -129,3 +131,77 @@ def signin():
     user = team_user(email)
     protect.log_signin(email, "wiki", True)
     return jsonify(ok=True, name=user["name"], admin=email in mail.admin_addresses())
+
+
+# ---------------------------------------------------------------- publications added by hand
+PUBLICATIONS_PATH = "docs/data/publications.json"
+
+
+@bp.route("/publications", methods=["POST", "OPTIONS"])
+def add_publication():
+    """Publications page: a team member adds a publication that isn't found automatically.
+    It's checked on the services (NASA ADS, Crossref/SPIE, DataCite/arXiv/Zenodo) right away;
+    if nothing matches, it's listed as "not yet verified" and checked again every 3 months."""
+    if request.method == "OPTIONS":
+        return "", 204
+    import json
+    from datetime import date
+    from . import github, names, protect, pubcheck, team
+    data = request.get_json(silent=True) or {}
+    if protect.is_bot(data.get("website")):
+        return jsonify(ok=True, verified=False)
+    email = str(data.get("email", "")).strip().lower()[:200]
+    if protect.blocked("publication", email):
+        return fail("Too many attempts from this connection. Please wait a few minutes and try again.", 429)
+    protect.failed("publication", email)                 # every submission counts toward the limit
+    if not team.is_team(email):
+        return fail("Only signed-in EKARUS team members can add publications.", 403)
+
+    title = re.sub(r"\s+", " ", str(data.get("title", ""))).strip()[:400]
+    authors = [re.sub(r"\s+", " ", a).strip()[:120]
+               for a in re.split(r"[;\n]+", str(data.get("authors", ""))) if a.strip()][:300]
+    venue = re.sub(r"\s+", " ", str(data.get("venue", ""))).strip()[:300]
+    kind = str(data.get("type", "paper"))
+    doi = pubcheck.norm_doi(str(data.get("doi", ""))[:200])
+    url = str(data.get("url", "")).strip()[:500]
+    try:
+        year = int(str(data.get("year", "")).strip())
+    except ValueError:
+        year = 0
+    if not title or not authors or not venue:
+        return fail("Fill in the title, the authors and where it was published.")
+    if not 1990 <= year <= date.today().year + 1:
+        return fail("Enter the year of publication.")
+    if kind not in pubcheck.TYPES:
+        kind = "paper"
+    if doi and not re.match(r"^10\.\d{4,9}/\S+$", doi):
+        return fail("The DOI doesn't look right. It starts with 10., e.g. 10.1117/12.3102925.")
+    if url and not re.match(r"^https?://", url):
+        return fail("The link must start with https://")
+    if not github.configured():
+        return fail("Publications can't be added right now: the server isn't connected to the wiki "
+                    "(GITHUB_TOKEN). Please tell the wiki admins.", 503)
+
+    try:
+        text, sha = github.read(PUBLICATIONS_PATH)
+        store = json.loads(text)
+    except (github.GitHubError, ValueError) as e:
+        return fail(f"The publication list can't be read: {e}", 502)
+    entry = {"title": title, "authors": authors, "year": year, "venue": venue, "type": kind,
+             "doi": doi, "url": "" if doi else url}
+    if pubcheck.is_known(entry, store.get("publications", [])):
+        return fail("This publication is already in the list.", 409)
+
+    verified, services, _ = pubcheck.verify(entry, current_app.config.get("ADS_TOKEN", ""))
+    who = team.team_name(email)
+    entry.update({"related": not pubcheck.mentions(title), "source": "manual", "verified": verified,
+                  "verified_by": services, "added": date.today().isoformat(), "added_by": names.clean(who)})
+    store.setdefault("publications", []).append(entry)
+    try:
+        github.write(PUBLICATIONS_PATH, json.dumps(store, ensure_ascii=False, indent=2) + "\n", sha,
+                     f"Add publication (by {who}): {title[:60]}")
+    except github.GitHubError as e:
+        return fail(f"The publication couldn't be saved: {e}", 502)
+    mail.send(mail.admin_addresses(), f"Publication added: {title[:80]}", "publication_added",
+              entry=entry, who=who, email=email)
+    return jsonify(ok=True, verified=verified, verified_by=services)

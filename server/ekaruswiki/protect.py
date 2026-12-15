@@ -20,6 +20,7 @@ LIMITS = {
     "login": (10, 15 * 60),         # wrong observer passwords
     "register": (5, 60 * 60),
     "forgot": (5, 60 * 60),
+    "publication": (10, 60 * 60),   # publications added by hand
 }
 
 
