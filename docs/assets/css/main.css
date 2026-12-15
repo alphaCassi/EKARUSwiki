@@ -617,10 +617,15 @@ tbody tr:first-child.sheet-group th { padding-top: 0.5rem; }
 [data-sheet-table] thead th:first-child { width: 34%; }
 [data-sheet-table] td:first-child { font-weight: 600; }
 [data-sheet-table] td { overflow-wrap: break-word; }
+/* spreadsheet grid: lines around every cell, shaded header, tinted band for each group */
+[data-sheet-table] { border: 1px solid var(--line); border-collapse: collapse; }
+[data-sheet-table] th, [data-sheet-table] td { border: 1px solid var(--line); padding: 0.6rem 0.75rem; vertical-align: top; }
+[data-sheet-table] thead th { background: rgba(255, 255, 255, 0.06); color: var(--ink); font-weight: 700; }
+[data-sheet-table] .sheet-group th { background: rgba(214, 196, 58, 0.10); padding-top: 0.5rem; }
 /* status labels shaped like Google Sheets chips: filled, no border */
 .status-label {
-  display: inline-block; white-space: nowrap; font-size: 0.8rem; font-weight: 600; line-height: 1.6;
-  padding: 0 0.65rem; border-radius: 999px; color: #1f1f1f;
+  display: inline-block; max-width: 100%; font-size: 0.8rem; font-weight: 600; line-height: 1.35;
+  padding: 0.15rem 0.65rem; border-radius: 0.8rem; color: #1f1f1f; overflow-wrap: break-word;
 }
 .status-green  { background: #d4edbc; }
 .status-amber  { background: #ffe5a0; }
@@ -628,7 +633,7 @@ tbody tr:first-child.sheet-group th { padding-top: 0.5rem; }
 .status-red    { background: #ffcfc9; }
 .status-purple { background: #e6cff2; }
 .status-grey   { background: #e8eaed; }
-.status-none   { color: var(--ink); background: transparent; padding: 0; }
+.status-none   { background: #e8eaed; }       /* a status without its own colour: grey */
 tr.is-done .status-label { text-decoration: none; }
 
 /* keep the school block compact: crop the photo to a wide band */

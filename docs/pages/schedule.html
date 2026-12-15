@@ -41,12 +41,13 @@
            at the bottom (data-sheet-file). To use another spreadsheet, change only that link.
            Every column of the sheet is shown. Settings on the table: data-group-by (rows with the same
            value in that column go under one heading line), data-status-column (the column shown as
-           coloured labels), data-status-colors (status: colour; a name: green, amber, blue, red, grey,
-           purple, or a hex code like #ffe5a0), data-done-status (statuses shown as done).
+           coloured labels), data-status-colors (status: background/text colours copied from the sheet,
+           e.g. #11734b/#d4edbc; or one colour, or a name: green, amber, blue, red, grey, purple;
+           statuses not listed are grey), data-done-status (statuses shown as done).
            The rows below are shown if the spreadsheet can't be read. -->
       <section class="panel">
       <div class="table-wrap">
-        <table data-sheet-table data-group-by="When" data-status-column="Status" data-done-status="Done; Completed" data-status-colors="Done: green; Completed: green; In progress: blue; Ongoing: blue; Open: amber; Pending: amber; To do: amber; Blocked: red; Cancelled: grey; On hold: grey">
+        <table data-sheet-table data-group-by="When" data-status-column="Status" data-done-status="Done; Completed" data-status-colors="Pending: #fff400/#000000; Done: #11734b/#d4edbc; Not feasible: #b10202/#ffcfc9; Bad weather condition: #0a53a8/#bfe0f6">
           <thead><tr><th scope="col">Activity</th><th scope="col">Observers</th><th scope="col">Status</th></tr></thead>
           <tbody>
             <tr class="sheet-group"><th scope="rowgroup" colspan="3">31/08/2026-01/09/2026</th></tr>

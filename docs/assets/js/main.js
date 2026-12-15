@@ -321,18 +321,21 @@
       note.appendChild(b);
     };
     var cell = function (tag, text) { var c = document.createElement(tag); c.textContent = text; return c; };
-    // a colour is a name (green, amber, blue, red, grey, purple) or a hex code from the sheet (#ffe5a0)
+    // a colour is a name (green, amber, blue, red, grey, purple), a hex code from the sheet (#ffe5a0),
+    // or background/text like the sheet's chips (#11734b/#d4edbc)
+    var HEX = /^#[0-9a-f]{3}([0-9a-f]{3})?$/;
+    var long = function (h) { return h.length === 4 ? h.replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3") : h; };
     var statusLabel = function (v) {
       var span = cell("span", v);                       // textContent: sheet text is never run as HTML
-      var c = colours[key(v)] || "none";
-      if (/^#[0-9a-f]{3}([0-9a-f]{3})?$/.test(c)) {
-        var h = c.length === 4 ? c.replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3") : c;
-        var lum = 0.299 * parseInt(h.substr(1, 2), 16) + 0.587 * parseInt(h.substr(3, 2), 16) + 0.114 * parseInt(h.substr(5, 2), 16);
+      var c = (colours[key(v)] || "none").split("/").map(function (x) { return x.trim(); });
+      if (HEX.test(c[0])) {
+        var bg = long(c[0]);
+        var lum = 0.299 * parseInt(bg.substr(1, 2), 16) + 0.587 * parseInt(bg.substr(3, 2), 16) + 0.114 * parseInt(bg.substr(5, 2), 16);
         span.className = "status-label";
-        span.style.background = h;
-        span.style.color = lum > 140 ? "#1f1f1f" : "#ffffff";   // readable text on light or dark colours
+        span.style.background = bg;
+        span.style.color = HEX.test(c[1] || "") ? long(c[1]) : (lum > 140 ? "#1f1f1f" : "#ffffff");
       } else {
-        span.className = "status-label status-" + c;
+        span.className = "status-label status-" + c[0];
       }
       return span;
     };
