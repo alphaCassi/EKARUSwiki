@@ -204,6 +204,8 @@ p { margin: 0 0 1em; max-width: 70ch; }
   padding: 1.5rem;
 }
 .panel + .panel { margin-top: var(--gap); }
+/* one block for the whole page (Telescope, Documentation): space and a line between its sections */
+.page-panel > * + section { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 
 .lede { color: var(--muted); font-size: var(--fs-md); }
 
