@@ -14,6 +14,9 @@
   var SHOW_AUTHORS = 6;
   var root = document.documentElement.getAttribute("data-root") || "";
   var data = [];
+  var adminServer = ((window.EKARUS_CONFIG || {}).serverUrl || "").replace(/\/$/, "");
+  var isAdmin = false;
+  try { isAdmin = window.sessionStorage.getItem("ekarus.admin") === "1"; } catch (e) {}
 
   function surname(a) { return a.split(",")[0].trim(); }
   function display(a) {                       // "Héritier, C. T." -> "C. T. Héritier"
@@ -108,7 +111,16 @@
       var note = p.verified
         ? T("Added by {who}; found on {where}.", { who: p.added_by || "—", where: (p.verified_by || []).join(", ") })
         : T("Added by {who}. Requires verification on known publisher services (NASA ADS, SPIE, arXiv…): it's checked automatically and marked verified when found.", { who: p.added_by || "—" });
-      li.appendChild(el("p", "pub-note", note));
+      var noteEl = el("p", "pub-note", note);
+      // admins: a link to delete it on the EKARUSwiki server (asks for the admin password there)
+      if (isAdmin && adminServer) {
+        var del = el("a", "pub-delete", T("Delete"));
+        del.href = adminServer + "/admin/publications";
+        del.target = "_blank"; del.rel = "noopener";
+        noteEl.appendChild(document.createTextNode(" "));
+        noteEl.appendChild(del);
+      }
+      li.appendChild(noteEl);
     }
     return li;
   }

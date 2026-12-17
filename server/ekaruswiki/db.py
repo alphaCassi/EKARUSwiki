@@ -32,6 +32,9 @@ def init_db():
     mcols = {r["name"] for r in conn.execute("PRAGMA table_info(messages)")}
     if "outcome" not in mcols:                       # access requests: approved / rejected
         conn.execute("ALTER TABLE messages ADD COLUMN outcome TEXT NOT NULL DEFAULT ''")
+    pcols = {r["name"] for r in conn.execute("PRAGMA table_info(proposals)")}
+    if "nights_estimate" not in pcols:               # proposals sent without dates
+        conn.execute("ALTER TABLE proposals ADD COLUMN nights_estimate INTEGER NOT NULL DEFAULT 0")
     _tidy_names(conn)
     from .schedule.files import rename_old_folders
     rename_old_folders()

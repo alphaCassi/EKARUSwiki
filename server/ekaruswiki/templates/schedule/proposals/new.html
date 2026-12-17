@@ -5,11 +5,6 @@
 <h1>New observing proposal</h1>
 <p class="lede">Fields marked * are required.</p>
 
-{% if not by_month %}
-  <div class="card empty">
-    <p>No nights are open for proposals right now. Check the <a href="{{ url_for('schedule.calendar') }}">calendar</a> later.</p>
-  </div>
-{% else %}
 <form method="post" class="form proposal-form" data-proposal-form enctype="multipart/form-data">
   {{ csrf() }}
 
@@ -49,7 +44,13 @@
 
   <section class="card" data-step-section data-needs-night>
     <h2><span class="step">3</span>Nights</h2>
-    <p class="muted small">Select every night that would work for you. The admin allocates nights from your selection.</p>
+    {% if by_month %}
+    <p class="muted small">Select every night that would work for you. The admin allocates nights from your selection.
+      Nights are usually opened 1 to 3 months ahead: if yours aren't open yet, don't select any, and give an estimate below.</p>
+    {% else %}
+    <p class="muted small">No nights are open in the calendar yet (they're usually opened 1 to 3 months ahead).
+      You can still send your proposal: give an estimate of the nights you need and your time constraints below.</p>
+    {% endif %}
     {% for month, nights in by_month.items() %}
       <fieldset class="nights">
         <legend>{{ month|monthname }}</legend>
@@ -63,13 +64,20 @@
         </div>
       </fieldset>
     {% endfor %}
-    <p class="selected-count" data-night-count aria-live="polite"></p>
-    <label class="field field-inline">Minimum number of useful nights
-      <input name="min_nights" type="number" min="1" value="{{ form.min_nights or 1 }}" class="short"></label>
+    {% if by_month %}<p class="selected-count" data-night-count aria-live="polite"></p>{% endif %}
+    <div data-with-dates {% if not by_month %}hidden{% endif %}>
+      <label class="field field-inline">Minimum number of useful nights
+        <input name="min_nights" type="number" min="1" value="{{ form.min_nights or 1 }}" class="short"></label>
+    </div>
+    <div class="no-dates" data-no-dates>
+      {% if by_month %}<p class="small"><strong>No dates selected:</strong> tell us how many nights you need and when you can observe.</p>{% endif %}
+      <label class="field field-inline">Estimated number of nights * <span class="hint">required without dates</span>
+        <input name="nights_estimate" type="number" min="1" max="{{ config.MAX_NIGHTS_ESTIMATE }}" value="{{ form.nights_estimate }}" class="short" data-no-dates-required></label>
+    </div>
+    <label class="field">Constraints <span class="hint">Preferred period, Moon, seeing, time-critical windows… Required without dates: write “none” if any time works</span>
+      <textarea name="constraints" rows="2" maxlength="500" data-no-dates-required>{{ form.constraints }}</textarea></label>
     <label class="field">Observers on site <span class="hint">Who will be at the telescope</span>
       <input name="observers" value="{{ form.observers }}" maxlength="500"></label>
-    <label class="field">Constraints <span class="hint">Seeing, Moon, time-critical windows…</span>
-      <input name="constraints" value="{{ form.constraints }}" maxlength="500"></label>
     <label class="field">Notes for the admin <span class="hint">optional</span>
       <textarea name="notes" rows="3" maxlength="2000">{{ form.notes }}</textarea></label>
   </section>
@@ -87,5 +95,4 @@
     <span class="muted small">You'll receive a confirmation e-mail, and another when the proposal is reviewed.</span>
   </div>
 </form>
-{% endif %}
 {% endblock %}

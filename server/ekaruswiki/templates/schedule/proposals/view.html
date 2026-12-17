@@ -25,6 +25,9 @@
 
 <section class="card">
   <h2>Nights</h2>
+  {% if not nights %}
+  <p>No dates selected: about {{ p.nights_estimate }} night{{ 's' if p.nights_estimate != 1 }} needed. The admins allocate nights once they're opened in the calendar.</p>
+  {% endif %}
   <ul class="night-list">
   {% for n in nights %}
     <li>{{ n.date|nicedate }}

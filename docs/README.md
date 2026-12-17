@@ -143,6 +143,10 @@ with its GitHub token (`server/README.md`). The server looks the publication up 
   verified when a service has it.
 The admins get an e-mail for each publication added by hand.
 
+**Deleting.** Admins delete publications added by hand on the EKARUSwiki server: Admin →
+Publications (the wiki shows admins a "Delete" link on those entries). Deleted ones go on the
+`excluded` list.
+
 **Editing by hand.** You can also edit `data/publications.json` directly on GitHub: one `{ ... }`
 block per publication (`title`, `authors` as "Surname, Initials", `year`, `venue`, `type`: paper,
 proceedings, preprint, poster or talk, `doi` or `url`, `related`: true for works that only

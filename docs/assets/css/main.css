@@ -285,7 +285,7 @@ tbody th { font-weight: 600; width: 45%; }
 .doc-links { padding-left: 1.2rem; margin: 0; }
 .doc-links li { margin: 0.25rem 0; }
 
-/* ---------- Bench page: schematic on top, subsystems + detail below */
+/* ---------- Bench page: photo, then schematic, then subsystems + detail */
 .bench-overview { margin-bottom: 2rem; }
 
 .bench-detail {
@@ -533,8 +533,8 @@ code {
   .tel-photo img { max-height: 22rem; width: auto; margin-inline: auto; }
 }
 
-/* ---------- Bench page: real photo under the schematic */
-.bench-photo { margin: -1rem 0 2rem; }
+/* ---------- Bench page: real photo at the top, schematic under it */
+.bench-photo { margin: 0 0 1.5rem; }
 .bench-photo img { border-radius: var(--radius); border: 1px solid var(--line); }
 
 /* Captions inside white schematic frames need dark text */
@@ -861,6 +861,7 @@ tr.is-done .status-label { text-decoration: none; }
 .pub-pending  { color: #ffc46b; border-color: #ffc46b; }
 .pub-note { margin: 0.2rem 0 0; font-size: var(--fs-sm); color: var(--muted); max-width: none; }
 .pub-unverified .pub-note { color: #ffc46b; }
+.pub-delete { color: #ff8a73; font-weight: 600; white-space: nowrap; }
 .pub-dialog {
   width: min(46rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto;
   color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);

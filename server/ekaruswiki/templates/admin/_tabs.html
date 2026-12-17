@@ -7,6 +7,7 @@
     <a href="{{ url_for('admin.messages') }}" {% if request.endpoint in ('admin.messages', 'admin.message') %}aria-current="page"{% endif %}>Messages{% if new_message_count %} <span class="count-badge">{{ new_message_count }}</span>{% endif %}</a>
     <a href="{{ url_for('admin.team_members') }}" {% if request.endpoint == 'admin.team_members' %}aria-current="page"{% endif %}>Team members</a>
     <a href="{{ url_for('admin.wiki_content') }}" {% if request.endpoint == 'admin.wiki_content' %}aria-current="page"{% endif %}>Home page content</a>
+    <a href="{{ url_for('admin.publications') }}" {% if request.endpoint == 'admin.publications' %}aria-current="page"{% endif %}>Publications</a>
     <a href="{{ url_for('admin.accounts') }}" {% if request.endpoint == 'admin.accounts' %}aria-current="page"{% endif %}>Observer accounts</a>
     <a href="{{ url_for('admin.signins') }}" {% if request.endpoint == 'admin.signins' %}aria-current="page"{% endif %}>Sign-ins</a>
   </div>

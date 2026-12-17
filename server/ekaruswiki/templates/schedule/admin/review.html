@@ -13,7 +13,7 @@
 
 {% macro night_picker(checked_requested) %}
   <fieldset>
-    <legend>Nights to allocate <span class="hint">Requested {{ nights|length }}, minimum useful {{ p.min_nights }}</span></legend>
+    <legend>Nights to allocate <span class="hint">{% if p.nights_estimate %}No dates requested: about {{ p.nights_estimate }} needed{% if p.constraints %}; constraints: {{ p.constraints }}{% endif %}{% else %}Requested {{ nights|length }}, minimum useful {{ p.min_nights }}{% endif %}</span></legend>
     <ul class="night-list">
     {% for n in nights %}
       <li>
@@ -27,14 +27,16 @@
     {% endfor %}
     </ul>
     {% if other_open %}
-    <details class="mt">
-      <summary>Other open nights ({{ other_open|length }})</summary>
+    <details class="mt" {% if not nights %}open{% endif %}>
+      <summary>{{ 'Open nights' if not nights else 'Other open nights' }} ({{ other_open|length }})</summary>
       <ul class="night-list mt">
       {% for n in other_open %}
         <li><label class="check"><input type="checkbox" name="allocate" value="{{ n.id }}"> {{ n.date|nicedate }}</label></li>
       {% endfor %}
       </ul>
     </details>
+    {% elif not nights %}
+    <p class="muted small">No nights are open yet. Open them in Admin, Nights, then come back to allocate them.</p>
     {% endif %}
   </fieldset>
 {% endmacro %}

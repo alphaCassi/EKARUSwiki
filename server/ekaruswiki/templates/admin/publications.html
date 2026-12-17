@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block section %}Admin{% endblock %}
+{% block title %}Admin: publications{% endblock %}
+{% block content %}
+<h1>EKARUSwiki admin</h1>
+{% include "admin/_tabs.html" %}
+{% if error %}
+  <div class="card"><p class="flash flash-error">{{ error }}</p><p class="muted small">See "Connect the wiki" in the server README.</p></div>
+{% else %}
+<section class="card">
+  <h2>Publications added by hand</h2>
+  <p class="muted small">Added with the form on the wiki's Publications page. Publications found automatically
+    (NASA ADS, SPIE, arXiv) aren't listed here: to remove one of those, see "Publications" in the wiki README.</p>
+  {% if entries %}
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Publication</th><th scope="col">Added</th><th scope="col">Verified</th><th scope="col"><span class="visually-hidden">Delete</span></th></tr></thead>
+    <tbody>
+    {% for p in entries %}
+      <tr>
+        <td><strong>{{ p.title }}</strong><br>
+          <span class="muted small">{{ p.authors|join('; ') }}. {{ p.venue }}, {{ p.year }}{% if p.doi %}, DOI {{ p.doi }}{% elif p.url %}, <a href="{{ p.url }}" target="_blank" rel="noopener">link</a>{% endif %}</span></td>
+        <td>{{ p.added or '—' }}{% if p.added_by %}<br><span class="muted small">{{ p.added_by }}</span>{% endif %}</td>
+        <td>{% if p.verified %}Yes{% if p.verified_by %} <span class="muted small">({{ p.verified_by|join(', ') }})</span>{% endif %}{% else %}Not yet{% endif %}</td>
+        <td>
+          <form method="post">
+            {{ csrf() }}
+            <input type="hidden" name="key" value="{{ p.key }}">
+            <button class="btn btn-danger btn-small" type="submit" data-confirm="Delete “{{ p.title }}” from the wiki's publication list?">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <p class="empty">No publications have been added by hand.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

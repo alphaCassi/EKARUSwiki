@@ -3,7 +3,7 @@ import calendar as pycal
 import os
 from datetime import date
 
-from flask import (Blueprint, abort, flash, g, jsonify, redirect, render_template, request,
+from flask import (Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request,
                    send_from_directory, url_for)
 
 from .. import mail, wiki_pages
@@ -157,7 +157,8 @@ def new_proposal():
     open_ids = {n["id"] for n in open_nights}
 
     form = {k: request.form.get(k, "").strip() for k in
-            ("title", "summary", "science_case", "mode", "observers", "constraints", "min_nights", "notes")}
+            ("title", "summary", "science_case", "mode", "observers", "constraints", "min_nights",
+             "nights_estimate", "notes")}
     targets, chosen = [], set()
     if request.method == "GET" and request.args.get("night", "").isdigit():
         chosen = {int(request.args["night"])} & open_ids
@@ -180,8 +181,20 @@ def new_proposal():
             errors.append("Choose an observing mode.")
         if any(not t["name"] for t in targets):
             errors.append("Every target row needs a name.")
+        # Nights are opened in the calendar 1 to 3 months ahead: a proposal can also be sent without
+        # dates, with an estimate of the nights needed and its time constraints.
+        estimate = 0
         if not chosen:
-            errors.append("Select at least one night.")
+            try:
+                estimate = int(form["nights_estimate"] or 0)
+            except ValueError:
+                estimate = 0
+            if not 1 <= estimate <= current_app.config["MAX_NIGHTS_ESTIMATE"]:
+                errors.append("Select the nights you'd like, or give an estimate of the number of nights you need "
+                              f"(1 to {current_app.config['MAX_NIGHTS_ESTIMATE']}).")
+            if not form["constraints"]:
+                errors.append("Without dates, describe your time constraints (period, Moon, time-critical "
+                              "windows…), or write \"none\" if any time works.")
         if chosen - open_ids:
             errors.append("Some selected nights are no longer available. Check the selection again.")
             chosen &= open_ids
@@ -203,10 +216,10 @@ def new_proposal():
             ts = now()
             cur = db.execute(
                 "INSERT INTO proposals (code, user_id, title, summary, science_case, mode, observers,"
-                " constraints, min_nights, notes, created_at, updated_at)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " constraints, min_nights, nights_estimate, notes, created_at, updated_at)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (code, g.user["id"], form["title"], form["summary"], form["science_case"], form["mode"],
-                 form["observers"], form["constraints"], min_n, form["notes"], ts, ts))
+                 form["observers"], form["constraints"], min_n if chosen else 1, estimate, form["notes"], ts, ts))
             pid = cur.lastrowid
             db.executemany("INSERT INTO proposal_targets (proposal_id, name, ra, dec, mag) VALUES (?, ?, ?, ?, ?)",
                            [(pid, t["name"], t["ra"], t["dec"], t["mag"]) for t in targets])

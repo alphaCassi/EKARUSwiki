@@ -4,9 +4,11 @@ Title:   {{ p.title }}
 PI:      {{ p.pi_name }} <{{ p.pi_email }}>{% if p.pi_institute %}, {{ p.pi_institute }}{% endif %}
 Mode:    {{ p.mode }}
 Targets: {{ targets|length }}
-Nights requested ({{ nights|length }}, minimum useful {{ p.min_nights }}):
+{% if p.nights_estimate %}Nights:   no dates selected, about {{ p.nights_estimate }} needed
+Constraints: {{ p.constraints }}
+{% else %}Nights requested ({{ nights|length }}, minimum useful {{ p.min_nights }}):
 {% for n in nights %}  - {{ n.date|nicedate }}
-{% endfor %}
+{% endfor %}{% endif %}
 {% if files %}Attachments: {% for f in files %}{{ f.filename }}{% if not loop.last %}, {% endif %}{% endfor %}
 {% endif %}{% if p.summary %}Summary:
 {{ p.summary }}

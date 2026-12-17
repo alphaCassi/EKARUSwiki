@@ -140,7 +140,15 @@ sign-in attempts.
 - **Proposals:** rejecting no longer needs a written reason (a default one is sent). A rejected or
   withdrawn proposal can be accepted later from its page ("Accept it now"), on its requested nights
   or any other open night. Accepting reports clearly when a night was taken in the meantime.
+- **Proposals without dates:** nights are opened 1 to 3 months ahead, so a proposal can be sent
+  without selecting dates. It then needs an estimate of the nights needed (1 to
+  `MAX_NIGHTS_ESTIMATE`, default 30) and its time constraints ("none" if any time works). On its
+  review page, all open nights are listed to allocate from; with none open yet, open them in
+  Admin, Nights first.
 - **Nights:** a night can be removed unless a proposal waiting for review requested it.
+- **Publications:** Admin, Publications lists the publications added by hand on the wiki, with a
+  Delete button each (needs `GITHUB_TOKEN`). A deleted one also goes on the `excluded` list, so the
+  3-monthly check never adds it back. On the wiki, admins see a "Delete" link on those entries.
 - **Home page content:** banner, highlights, and pictures (a main picture and one per highlight;
   JPEG, PNG or WebP up to 3 MB, stored in the wiki under `docs/assets/img/highlights/`). Needs
   `GITHUB_TOKEN`: a fine-grained token with access to the wiki repository and Contents: Read and

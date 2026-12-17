@@ -36,7 +36,7 @@
         <tr>
           <td><a href="{{ url_for('schedule.view_proposal', pid=p.id) }}">{{ p.code }}</a></td>
           <td>{{ p.title }}</td>
-          <td>{% if p.status == 'accepted' %}{{ p.n_alloc }} of {{ p.n_req }} allocated{% else %}{{ p.n_req }} requested{% endif %}</td>
+          <td>{% if p.status == 'accepted' %}{{ p.n_alloc }} of {{ p.n_req }} allocated{% elif p.nights_estimate %}about {{ p.nights_estimate }} needed, no dates{% else %}{{ p.n_req }} requested{% endif %}</td>
           <td>{{ status_badge(p.status) }}</td>
           <td>{{ p.created_at[:10] }}</td>
         </tr>

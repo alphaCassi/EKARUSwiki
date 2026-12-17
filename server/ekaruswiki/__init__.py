@@ -68,6 +68,8 @@ def create_app(test_config=None):
         GITHUB_TOKEN=os.environ.get("GITHUB_TOKEN", ""),
         # Optional NASA ADS API token, to also check publications added by hand on ADS.
         ADS_TOKEN=_clean_secret(os.environ.get("ADS_TOKEN", "")),
+        # Proposals sent without dates: the largest estimate of nights accepted.
+        MAX_NIGHTS_ESTIMATE=int(os.environ.get("MAX_NIGHTS_ESTIMATE", "30")),
         # Extra sites allowed to send the contact form (comma-separated), e.g. http://localhost:8000
         CORS_ORIGINS=os.environ.get("CORS_ORIGINS", ""),
         # Behind nginx or a Cloudflare tunnel: trust its X-Forwarded-For header (rate limiting)

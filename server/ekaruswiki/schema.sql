@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS proposals (
     observers     TEXT NOT NULL DEFAULT '',
     constraints   TEXT NOT NULL DEFAULT '',
     min_nights    INTEGER NOT NULL DEFAULT 1,
+    nights_estimate INTEGER NOT NULL DEFAULT 0,   -- proposals sent without dates: nights needed (else 0)
     notes         TEXT NOT NULL DEFAULT '',
     status        TEXT NOT NULL DEFAULT 'submitted'
                   CHECK (status IN ('submitted', 'accepted', 'rejected', 'withdrawn')),

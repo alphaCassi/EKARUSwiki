@@ -37,15 +37,22 @@
     refresh();
   }
 
-  /* Proposal form: live count of selected nights */
-  var counter = document.querySelector("[data-night-count]");
-  if (counter) {
-    var boxes = document.querySelectorAll('input[name="nights"]');
+  /* Proposal form: live count of selected nights. Without dates, the estimate of nights and the
+     constraints become required; with dates, the minimum number of useful nights is shown instead. */
+  var nightBoxes = document.querySelectorAll('input[name="nights"]');
+  var noDates = document.querySelector("[data-no-dates]");
+  if (noDates) {
+    var counter = document.querySelector("[data-night-count]");
+    var withDates = document.querySelector("[data-with-dates]");
+    var needed = document.querySelectorAll("[data-no-dates-required]");
     function count() {
-      var n = Array.prototype.filter.call(boxes, function (b) { return b.checked; }).length;
-      counter.textContent = n === 0 ? "No nights selected yet." : n + (n === 1 ? " night selected." : " nights selected.");
+      var n = Array.prototype.filter.call(nightBoxes, function (b) { return b.checked; }).length;
+      if (counter) counter.textContent = n === 0 ? "No nights selected." : n + (n === 1 ? " night selected." : " nights selected.");
+      noDates.hidden = n > 0;
+      if (withDates) withDates.hidden = n === 0;
+      Array.prototype.forEach.call(needed, function (f) { f.required = n === 0; });
     }
-    Array.prototype.forEach.call(boxes, function (b) { b.addEventListener("change", count); });
+    Array.prototype.forEach.call(nightBoxes, function (b) { b.addEventListener("change", count); });
     count();
   }
 })();
@@ -84,8 +91,11 @@
       if (f.required && !f.value.trim()) return false;
       if (!f.checkValidity()) return false;
     }
-    if (sec.hasAttribute("data-needs-night") &&
-        !sec.querySelector('input[name="nights"]:checked')) return false;
+    // nights: at least one date, or (without dates) the estimate and constraints, checked above as required
+    if (sec.hasAttribute("data-needs-night") && !sec.querySelector('input[name="nights"]:checked')) {
+      var est = sec.querySelector('input[name="nights_estimate"]');
+      if (!est || !est.value.trim()) return false;
+    }
     // targets: a row with coordinates or magnitude also needs a name
     var rows = sec.querySelectorAll("[data-targets] tbody tr");
     for (var r = 0; r < rows.length; r++) {

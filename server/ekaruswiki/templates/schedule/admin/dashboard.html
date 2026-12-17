@@ -21,7 +21,7 @@
           <td>{{ p.title }}</td>
           <td>{{ p.pi_name }}{% if p.pi_institute %}<br><small class="muted">{{ p.pi_institute }}</small>{% endif %}</td>
           <td>{{ p.first_night|nicedate if p.first_night else '—' }}</td>
-          <td>{{ p.n_req }}</td>
+          <td>{% if p.nights_estimate %}~{{ p.nights_estimate }}, no dates{% else %}{{ p.n_req }}{% endif %}</td>
           <td>{{ status_badge(p.status) }}</td>
         </tr>
       {% endfor %}

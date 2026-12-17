@@ -432,3 +432,7 @@ button.cal-cell:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .cal-pop-link { display: inline-block; margin-top: 0.6rem; font-size: 0.9rem; }
 .cal-pop-close { position: absolute; top: 0.4rem; right: 0.5rem; background: none; border: 0; color: var(--muted); font-size: 1.3rem; cursor: pointer; line-height: 1; }
 .cal-pop-close:hover { color: var(--ink); }
+
+/* Proposal form: fields asked when no dates are selected */
+.no-dates { border-left: 3px solid var(--cyan); padding-left: 0.9rem; margin: 0.75rem 0; }
+.no-dates[hidden], [data-with-dates][hidden] { display: none; }

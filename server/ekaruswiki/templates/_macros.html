@@ -15,7 +15,11 @@
       {% if show_pi %}<div><dt>PI</dt><dd>{{ p.pi_name }}{% if p.pi_institute %}, {{ p.pi_institute }}{% endif %} (<a href="mailto:{{ p.pi_email }}">{{ p.pi_email }}</a>)</dd></div>{% endif %}
       <div><dt>Mode</dt><dd>{{ p.mode }}</dd></div>
       <div><dt>Observers on site</dt><dd>{{ p.observers or '—' }}</dd></div>
+      {% if p.nights_estimate %}
+      <div><dt>Nights needed</dt><dd>{{ p.nights_estimate }} (estimate, no dates selected)</dd></div>
+      {% else %}
       <div><dt>Minimum useful nights</dt><dd>{{ p.min_nights }}</dd></div>
+      {% endif %}
       <div><dt>Constraints</dt><dd>{{ p.constraints or '—' }}</dd></div>
     </dl>
   </section>

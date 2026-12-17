@@ -303,3 +303,53 @@ def wiki_content():
 
     rows = site.get("highlights", []) + [{"date": "", "title": "", "text": "", "done": False}] * EXTRA_ROWS
     return render_template("admin/wiki_content.html", site=site, rows=rows, error=None)
+
+
+# ---------------------------------------------------------------- publications added by hand
+PUBLICATIONS_PATH = "docs/data/publications.json"
+
+
+def _pub_key(p):
+    """Identifies a publication in the list: when it was added and its title."""
+    return f"{p.get('added', '')}|{p.get('title', '')}"
+
+
+@bp.route("/publications", methods=["GET", "POST"])
+@admin_required
+def publications():
+    """Publications added by hand on the wiki's Publications page, with a Delete button each.
+    Deleting commits the list without that entry and puts its DOI (or title) in "excluded", so the
+    3-monthly automatic check never adds it back."""
+    try:
+        text, sha = github.read(PUBLICATIONS_PATH)
+        store = json.loads(text)
+    except github.GitHubError as e:
+        return render_template("admin/publications.html", error=str(e), entries=[])
+    except ValueError:
+        return render_template("admin/publications.html", error="The publication list can't be read.", entries=[])
+
+    pubs = store.get("publications", [])
+    if request.method == "POST":
+        key = request.form.get("key", "")
+        target = next((p for p in pubs if p.get("source") == "manual" and _pub_key(p) == key), None)
+        if target is None:
+            flash("That publication is no longer in the list.", "error")
+        else:
+            store["publications"] = [p for p in pubs if p is not target]
+            # so the 3-monthly check doesn't add it back if a service lists it later
+            excluded = store.setdefault("excluded", [])
+            mark = target.get("doi") or target.get("title", "")
+            if mark and mark not in excluded:
+                excluded.append(mark)
+            try:
+                github.write(PUBLICATIONS_PATH, json.dumps(store, ensure_ascii=False, indent=2) + "\n", sha,
+                             f"Remove publication (by {g.user['name']} via admin page): {target.get('title', '')[:60]}")
+                flash(f"Deleted \u201c{target.get('title', '')}\u201d. The wiki shows the change within a minute or two.", "ok")
+            except github.GitHubError as e:
+                flash(f"It couldn't be deleted: {e}", "error")
+        return redirect(url_for("admin.publications"))
+
+    entries = [dict(p, key=_pub_key(p)) for p in pubs if p.get("source") == "manual"]
+    entries.sort(key=lambda p: p.get("added", ""), reverse=True)
+    return render_template("admin/publications.html", error=None, entries=entries,
+                           wiki_url=current_app.config.get("WIKI_URL", ""))
