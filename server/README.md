@@ -146,6 +146,12 @@ sign-in attempts.
   review page, all open nights are listed to allocate from; with none open yet, open them in
   Admin, Nights first.
 - **Nights:** a night can be removed unless a proposal waiting for review requested it.
+- **Astronomical calculators** (`/calculators/`, the "Astronomical calculators" tab, opens in a new
+  tab, no sign-in needed): atmospheric dispersion, exposure time and signal-to-noise. General tools:
+  every value is a field on the page. The presets (sites, telescopes with their detectors, bands with
+  zero points, sky brightness and extinction) are in `ekaruswiki/static/calculators/presets.json`:
+  copy a block to add one, no code change needed. The calculations run in the browser
+  (`static/js/calculators.js`); the refraction model is checked against ERFA in the tests.
 - **Publications:** Admin, Publications lists the publications added by hand on the wiki, with a
   Delete button each (needs `GITHUB_TOKEN`). A deleted one also goes on the `excluded` list, so the
   3-monthly check never adds it back. On the wiki, admins see a "Delete" link on those entries.

@@ -90,11 +90,12 @@ def create_app(test_config=None):
     db.init_app(app)
     security.init_app(app)
 
-    from . import accounts, admin, api
+    from . import accounts, admin, api, calculators
     from .schedule import admin as schedule_admin, views as schedule_views
     app.register_blueprint(accounts.bp)
     app.register_blueprint(admin.bp)
     app.register_blueprint(api.bp)
+    app.register_blueprint(calculators.bp)
     app.register_blueprint(schedule_views.bp)
     app.register_blueprint(schedule_admin.bp)
 

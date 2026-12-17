@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% import "calculators/_fields.html" as f %}
+{% block section %}Astronomical calculators{% endblock %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('calculators.index') }}">Astronomical calculators</a></p>
+<h1>{{ title }}</h1>
+<p class="lede">{% if kind == 'snr' %}Signal-to-noise ratio of a star reached in a given exposure time.{% else %}Exposure time needed to reach a signal-to-noise ratio on a star.{% endif %}
+  {% if kind == 'snr' %}<a href="{{ url_for('calculators.exposure_time') }}">Exposure time calculator</a>{% else %}<a href="{{ url_for('calculators.snr') }}">Signal-to-noise calculator</a>{% endif %}</p>
+<div class="calc" data-calc="{{ kind }}" data-presets="{{ url_for('static', filename='calculators/presets.json') }}">
+  <form class="form calc-form" novalidate>
+    <fieldset class="calc-group">
+      <legend>{% if kind == 'snr' %}Exposure{% else %}Goal{% endif %}</legend>
+      <div class="row">
+        {% if kind == 'snr' %}
+        <label class="field">Exposure time per frame (s) <input name="time" type="number" step="any" min="0" value="60"></label>
+        {% else %}
+        <label class="field">Signal-to-noise ratio <input name="target_snr" type="number" step="any" min="0" value="100"></label>
+        {% endif %}
+        <label class="field">Number of frames <span class="hint">added together</span><input name="frames" type="number" step="1" min="1" value="1"></label>
+        <label class="field">Aperture radius (″) <span class="hint">empty: the radius with the best SNR</span><input name="aperture" type="number" step="any" min="0"></label>
+      </div>
+    </fieldset>
+    <fieldset class="calc-group">
+      <legend>Target and band</legend>
+      <div class="row">
+        <label class="field">Band <select name="band_preset"></select></label>
+        <label class="field"><span>Magnitude (<span data-mag-system>Vega</span>)</span> <input name="mag" type="number" step="any" value="12"></label>
+      </div>
+      <div class="row">
+        <label class="field">Central wavelength (nm) <input name="lambda" type="number" step="any" min="100"></label>
+        <label class="field">Bandwidth (nm) <span class="hint">FWHM; narrow for a narrowband filter</span><input name="width" type="number" step="any" min="0.01"></label>
+      </div>
+      <div class="row">
+        <label class="field">Sky brightness (mag/arcsec²) <span class="hint">at zenith; brighter with Moon</span><input name="sky" type="number" step="any"></label>
+        <label class="field">Extinction (mag/airmass) <input name="extinction" type="number" step="any" min="0"></label>
+        <label class="field">Seeing (″) <span class="hint">FWHM at 500 nm, at zenith</span><input name="seeing" type="number" step="any" min="0.05"></label>
+      </div>
+      <p class="muted small">{{ "Zero points: Bessell et al. 1998 (UBVRI), Cohen et al. 2003 (JHKs). Sky and extinction are typical dark-site values: replace them for your site." }}</p>
+    </fieldset>
+    {{ f.position() }}
+    {{ f.site(with_weather=false) }}
+    {{ f.telescope() }}
+  </form>
+  <div class="calc-out" data-calc-out aria-live="polite"></div>
+</div>
+<script src="{{ url_for('static', filename='js/calculators.js') }}" defer></script>
+{% endblock %}

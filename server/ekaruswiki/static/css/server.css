@@ -436,3 +436,34 @@ button.cal-cell:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 /* Proposal form: fields asked when no dates are selected */
 .no-dates { border-left: 3px solid var(--cyan); padding-left: 0.9rem; margin: 0.75rem 0; }
 .no-dates[hidden], [data-with-dates][hidden] { display: none; }
+
+/* ---------- Astronomical calculators (/calculators) */
+.calc-cards { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.calc-cards a.card { display: grid; gap: 0.4rem; height: 100%; text-decoration: none; color: var(--ink); }
+.calc-cards a.card:hover { border-color: var(--cyan); }
+.crumbs { margin: 0 0 0.25rem; font-size: 0.9rem; }
+.calc { display: grid; gap: 1.5rem; align-items: start; }
+@media (min-width: 1000px) {
+  .calc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .calc-out { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
+}
+.calc-group { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1rem; margin: 0; display: grid; gap: 0.75rem; min-width: 0; }
+.calc-group legend { font-weight: 700; padding: 0 0.4rem; }
+.calc-group .field input, .calc-group .field select { width: 100%; box-sizing: border-box; }
+.calc-group [data-pos][hidden] { display: none; }
+.calc-modes { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+.calc-modes .check { white-space: nowrap; font-weight: 400; }
+.calc-out { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.2rem; min-width: 0; }
+.calc-out h3 { margin: 1rem 0 0.4rem; font-size: 1rem; }
+.calc-out .calc-block:first-child h3 { margin-top: 0; }
+.calc-results { width: 100%; border-collapse: collapse; }
+.calc-results th, .calc-results td { text-align: left; vertical-align: top; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); }
+.calc-results th { font-weight: 600; color: var(--muted); width: 45%; }
+.calc-out > .calc-block:first-child tr:first-child td { font-weight: 700; color: var(--gold); font-size: 1.1rem; }
+.calc-warning { margin: 0.6rem 0; }
+.calc-chart { width: 100%; height: auto; display: block; margin: 0.25rem 0 0.5rem; }
+.calc-chart text { fill: var(--muted); font-size: 15px; font-family: var(--font-body); }
+.calc-chart .grid { stroke: var(--line); stroke-width: 1; }
+.calc-chart .line { fill: none; stroke: var(--cyan); stroke-width: 2.5; }
+.calc-chart .mark { stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.nav-external span[aria-hidden] { font-size: 0.85em; }

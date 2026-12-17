@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block section %}Astronomical calculators{% endblock %}
+{% block title %}Astronomical calculators{% endblock %}
+{% block content %}
+<h1>Astronomical calculators</h1>
+<p class="lede">General tools for planning observations. Choose a preset or enter your own telescope, site and detector: every value can be changed.</p>
+<ul class="calc-cards">
+{% for slug, name, text in calculators %}
+  <li><a class="card" href="{{ url_for('calculators.' + slug.replace('-', '_')) }}"><strong>{{ name }}</strong><span class="muted small">{{ text }}</span></a></li>
+{% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,39 @@
+{
+  "_note": "Presets for the astronomical calculators (/calculators). Every value is only a starting point: all fields stay editable on the page. Add a telescope, site or band by copying one block. Units are in the field names.",
+
+  "sites": [
+    { "name": "Asiago, Mt. Ekar (Copernico)", "latitude_deg": 45.848582, "altitude_m": 1376.2,
+      "source": "Wiki, Telescope page" },
+    { "name": "Sea level, 45° N (generic)", "latitude_deg": 45.0, "altitude_m": 0 }
+  ],
+
+  "telescopes": [
+    { "name": "Copernico 1.82 m + EKARUS VIS imager (ORCA-Flash4.0 LT3)",
+      "diameter_m": 1.82, "obstruction_m": 0.58,
+      "pixel_scale_arcsec": 0.0359, "read_noise_e": 1.5, "dark_e_per_s": 0.6, "full_well_e": 30000,
+      "throughput_percent": 6, "strehl": 0.3,
+      "source": "Wiki, Telescope and Bench pages: M1 1820 mm, M2 580 mm, 35.9 mas/px, 1.5 e- rms, 0.6 e-/px/s, 30 000 e-, science throughput 4-8% (6% used). Strehl is a placeholder: set the expected value." },
+    { "name": "Copernico 1.82 m, seeing-limited (no AO)",
+      "diameter_m": 1.82, "obstruction_m": 0.58, "strehl": 0,
+      "source": "Wiki, Telescope page. Detector values: set those of your instrument." },
+    { "name": "Generic 1 m telescope, CCD",
+      "diameter_m": 1.0, "obstruction_m": 0.3,
+      "pixel_scale_arcsec": 0.4, "read_noise_e": 5, "dark_e_per_s": 0.01, "full_well_e": 100000,
+      "throughput_percent": 40, "strehl": 0 }
+  ],
+
+  "bands": [
+    { "name": "U (Bessell)", "system": "Vega", "lambda_nm": 366, "width_nm": 65,  "zp_flambda_cgs": 4.175e-9, "sky_mag_arcsec2": 22.0, "extinction_mag": 0.50 },
+    { "name": "B (Bessell)", "system": "Vega", "lambda_nm": 438, "width_nm": 89,  "zp_flambda_cgs": 6.320e-9, "sky_mag_arcsec2": 22.7, "extinction_mag": 0.25 },
+    { "name": "V (Bessell)", "system": "Vega", "lambda_nm": 545, "width_nm": 84,  "zp_flambda_cgs": 3.631e-9, "sky_mag_arcsec2": 21.8, "extinction_mag": 0.15 },
+    { "name": "R (Bessell)", "system": "Vega", "lambda_nm": 641, "width_nm": 158, "zp_flambda_cgs": 2.177e-9, "sky_mag_arcsec2": 20.9, "extinction_mag": 0.10 },
+    { "name": "I (Bessell)", "system": "Vega", "lambda_nm": 798, "width_nm": 154, "zp_flambda_cgs": 1.126e-9, "sky_mag_arcsec2": 19.9, "extinction_mag": 0.07 },
+    { "name": "J (2MASS)",   "system": "Vega", "lambda_nm": 1235, "width_nm": 162, "zp_flambda_cgs": 3.129e-10, "sky_mag_arcsec2": 16.6, "extinction_mag": 0.10 },
+    { "name": "H (2MASS)",   "system": "Vega", "lambda_nm": 1662, "width_nm": 251, "zp_flambda_cgs": 1.133e-10, "sky_mag_arcsec2": 14.4, "extinction_mag": 0.06 },
+    { "name": "Ks (2MASS)",  "system": "Vega", "lambda_nm": 2159, "width_nm": 262, "zp_flambda_cgs": 4.283e-11, "sky_mag_arcsec2": 13.0, "extinction_mag": 0.08 },
+    { "name": "Custom (AB magnitudes)", "system": "AB", "lambda_nm": 750, "width_nm": 10, "sky_mag_arcsec2": 20.0, "extinction_mag": 0.08 }
+  ],
+  "bands_source": "Zero points: Bessell, Castelli & Plez 1998, A&A 333, 231 (UBVRI); Cohen, Wheaton & Megeath 2003, AJ 126, 1090 (JHKs). Sky brightness and extinction: typical dark-site values at zenith, new Moon. Measure or replace them for your site; Moon and light pollution make the sky brighter.",
+
+  "conditions": { "temperature_c": 10, "humidity_percent": 50, "seeing_arcsec": 1.0 }
+}

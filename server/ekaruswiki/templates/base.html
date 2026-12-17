@@ -35,6 +35,7 @@
           <a href="{{ url_for('admin.overview') }}" {% if request.endpoint and (request.endpoint.startswith('admin.') or request.endpoint.startswith('schedule_admin.')) %}aria-current="page"{% endif %}>Admin{% if new_message_count %} <span class="count-badge">{{ new_message_count }}</span>{% endif %}</a>
         {% endif %}
       {% endif %}
+      <a href="{{ url_for('calculators.index') }}" target="_blank" rel="noopener" class="nav-external" {% if request.endpoint and request.endpoint.startswith('calculators.') %}aria-current="page"{% endif %}>Astronomical calculators <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
     </nav>
     <div class="account">
       {% if g.user %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% import "calculators/_fields.html" as f %}
+{% block section %}Astronomical calculators{% endblock %}
+{% block title %}Atmospheric dispersion calculator{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('calculators.index') }}">Astronomical calculators</a></p>
+<h1>Atmospheric dispersion calculator</h1>
+<p class="lede">Differential atmospheric refraction between two wavelengths: how much the image of a star is stretched along the vertical.</p>
+<div class="calc" data-calc="dispersion" data-presets="{{ url_for('static', filename='calculators/presets.json') }}">
+  <form class="form calc-form" novalidate>
+    <fieldset class="calc-group">
+      <legend>Wavelengths</legend>
+      <div class="row">
+        <label class="field">From (nm) <input name="lambda1" type="number" step="any" min="300" value="600"></label>
+        <label class="field">To (nm) <input name="lambda2" type="number" step="any" min="300" value="900"></label>
+        <label class="field">For λ/D (nm) <span class="hint">usually the central wavelength</span><input name="lambda_ref" type="number" step="any" min="300" value="750"></label>
+      </div>
+    </fieldset>
+    {{ f.position() }}
+    {{ f.site() }}
+    {{ f.telescope(detector=false) }}
+    <label class="field field-inline">Minimum elevation (°) <span class="hint">optional, warns below it</span>
+      <input name="min_elevation" type="number" step="any" min="0" max="90" class="short"></label>
+  </form>
+  <div class="calc-out" data-calc-out aria-live="polite"></div>
+</div>
+<p class="muted small">Refractive index of air: Edlén (1953) / Owens (1967), with the temperature, pressure and humidity terms of Filippenko (1982, PASP 94, 715). Refraction to third order in tan z (Stone 1996, PASP 108, 1051): accurate to about 80° from the zenith.</p>
+<script src="{{ url_for('static', filename='js/calculators.js') }}" defer></script>
+{% endblock %}
