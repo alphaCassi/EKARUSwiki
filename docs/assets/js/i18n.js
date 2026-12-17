@@ -150,6 +150,7 @@
     "Notes": { it: "Note", fr: "Notes" },
     "Read from the EKARUS To-do spreadsheet at {time}; checked again every minute.": { it: "Letto dal foglio di calcolo delle cose da fare alle {time}; ricontrollato ogni minuto.", fr: "Lu depuis le tableur des tâches à {time}" + NB + "; vérifié à nouveau chaque minute." },
     "Refresh now": { it: "Aggiorna ora", fr: "Actualiser" },
+    "Hide completed ({n})": { it: "Nascondi completate ({n})", fr: "Masquer les terminées ({n})" },
     "Pending": { it: "In attesa", fr: "En attente" },
     "In progress": { it: "In corso", fr: "En cours" },
     "Action Item": { it: "Attività", fr: "Action" },

@@ -612,9 +612,11 @@ tr.is-done td:first-child { text-decoration: line-through; }
   padding-top: 1.1rem; border-bottom: 1px solid var(--line);
 }
 tbody tr:first-child.sheet-group th { padding-top: 0.5rem; }
-/* fixed layout: the first column takes about a third, the others share the rest evenly */
+/* fixed layout: column widths come from data-column-widths on the table (see main.js) */
 [data-sheet-table] { table-layout: fixed; width: 100%; }
-[data-sheet-table] thead th:first-child { width: 34%; }
+[data-sheet-table].hide-done tr.is-done, [data-sheet-table].hide-done tr.sheet-group.all-done { display: none; }
+.sheet-hide-done { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0 0 0.75rem; font-size: var(--fs-sm); color: var(--muted); cursor: pointer; }
+.sheet-hide-done input { accent-color: var(--gold); }
 [data-sheet-table] td:first-child { font-weight: 600; }
 [data-sheet-table] td { overflow-wrap: break-word; }
 /* spreadsheet grid: lines around every cell, shaded header, tinted band for each group */
@@ -625,7 +627,7 @@ tbody tr:first-child.sheet-group th { padding-top: 0.5rem; }
 /* status labels shaped like Google Sheets chips: filled, no border */
 .status-label {
   display: inline-block; max-width: 100%; font-size: 0.8rem; font-weight: 600; line-height: 1.35;
-  padding: 0.15rem 0.65rem; border-radius: 0.8rem; color: #1f1f1f; overflow-wrap: break-word;
+  padding: 0.15rem 0.65rem; border-radius: 0.8rem; color: #1f1f1f; overflow-wrap: normal; word-break: normal;
 }
 .status-green  { background: #d4edbc; }
 .status-amber  { background: #ffe5a0; }

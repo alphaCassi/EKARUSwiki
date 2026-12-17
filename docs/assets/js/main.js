@@ -286,7 +286,10 @@
        data-group-by="When"            rows with the same value go under one heading line
        data-status-column="Status"     that column is shown as a coloured label
        data-status-colors="Done: green; Pending: amber"   colours: green, amber, blue, red, grey, purple
-       data-done-status="Done"         rows with this status are shown as done (struck through)
+       data-done-status="Done"         rows with this status are shown as done (struck through),
+                                       and a "Hide completed" switch appears above the table
+       data-newest-first               newest rows (the bottom of the sheet) are shown on top
+       data-column-widths="Task: 3; Notes: 2.5; Due: 0.8"   relative widths; columns not listed: 1
      The first sheet is read, or the one given by "gid=" in the link. Read again every minute
      while the page is open, and whenever the page comes back into view. */
   Array.prototype.forEach.call(document.querySelectorAll("[data-sheet-table]"), function (table) {
@@ -304,6 +307,53 @@
     var groupBy = key(table.getAttribute("data-group-by"));
     var statusCol = key(table.getAttribute("data-status-column"));
     var doneValues = list("data-done-status");
+    var newestFirst = table.hasAttribute("data-newest-first");
+    var widths = {};
+    (table.getAttribute("data-column-widths") || "").split(";").forEach(function (pair) {
+      var kv = pair.split(":"), w = parseFloat(kv[1]);
+      if (kv.length === 2 && key(kv[0]) && w > 0) widths[key(kv[0])] = w;
+    });
+    // column widths, shared out by the weights above
+    var setWidths = function (labels) {
+      var ws = labels.map(function (l) { return widths[key(l)] || 1; });
+      var total = ws.reduce(function (a, b) { return a + b; }, 0);
+      var cg = table.querySelector("colgroup") || table.insertBefore(document.createElement("colgroup"), table.firstChild);
+      cg.textContent = "";
+      ws.forEach(function (w) { var c = document.createElement("col"); c.style.width = (100 * w / total).toFixed(2) + "%"; cg.appendChild(c); });
+    };
+    // "Hide completed": rows with a done status; a date line whose rows are all done hides too
+    var markGroups = function () {
+      var group = null, allDone = true;
+      var close = function () { if (group) group.classList.toggle("all-done", allDone); };
+      Array.prototype.forEach.call(table.tBodies[0].rows, function (tr) {
+        if (tr.classList.contains("sheet-group")) { close(); group = tr; allDone = true; }
+        else if (!tr.classList.contains("is-done")) allDone = false;
+      });
+      close();
+      if (hideBox) {
+        var n = table.querySelectorAll("tbody tr.is-done").length;
+        hideBox.querySelector("span").textContent = T("Hide completed ({n})", { n: n });
+      }
+    };
+    var hideBox = null;
+    if (table.hasAttribute("data-done-status")) {
+      var store = "ekarus.hideDone." + location.pathname.split("/").pop();
+      hideBox = document.createElement("label");
+      hideBox.className = "sheet-hide-done";
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      try { cb.checked = window.localStorage.getItem(store) === "1"; } catch (e) {}
+      hideBox.appendChild(cb);
+      hideBox.appendChild(document.createElement("span"));
+      var wrap = table.closest(".table-wrap") || table;
+      wrap.parentNode.insertBefore(hideBox, wrap);
+      var apply = function () { table.classList.toggle("hide-done", cb.checked); };
+      cb.addEventListener("change", function () {
+        apply();
+        try { window.localStorage.setItem(store, cb.checked ? "1" : "0"); } catch (e) {}
+      });
+      apply();
+    }
     var colours = {};
     (table.getAttribute("data-status-colors") || "").split(";").forEach(function (pair) {
       var kv = pair.split(":");
@@ -366,6 +416,8 @@
             if (h || rows.some(function (r) { return (r[i] || "").trim(); })) cols.push(i);
           });
 
+          if (newestFirst) rows.reverse();               // the sheet adds new rows at the bottom
+          setWidths(cols.map(function (i) { return head[i]; }));
           var tr0 = document.createElement("tr");
           cols.forEach(function (i) { var th = cell("th", T(head[i])); th.scope = "col"; tr0.appendChild(th); });
           table.tHead.textContent = ""; table.tHead.appendChild(tr0);
@@ -400,6 +452,7 @@
             });
             body.appendChild(tr);
           });
+          markGroups();
           showNote(T("Read from the spreadsheet at {time}; checked again every minute.",
             { time: new Date().toLocaleTimeString(document.documentElement.lang || undefined,
                                                     { hour: "2-digit", minute: "2-digit", second: "2-digit" }) }));
@@ -419,6 +472,8 @@
         }
       });
     }
+    setWidths(Array.prototype.map.call(table.tHead.rows[0].cells, function (c) { return c.textContent; }));
+    markGroups();
     load();
     setInterval(load, 60 * 1000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });

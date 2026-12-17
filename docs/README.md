@@ -95,8 +95,12 @@ Settings, as attributes on the `<table>` in the page (by the sheet's header text
   text is then black or white), or a name: green, amber, blue, red, grey, purple. Statuses not
   listed get a grey chip. The sheet's own colours can't be read through the public link, so they
   are set here;
-- `data-done-status="Done; Completed"`: rows with these statuses are shown as done;
+- `data-done-status="Done; Completed"`: rows with these statuses are shown as done, and a
+  "Hide completed" switch appears above the table (each reader's choice is remembered in their browser);
 - `data-group-by="When"` (Technical nights plan): rows with the same value go under one heading line.
+- `data-newest-first`: the rows at the bottom of the sheet (the latest added) are shown first;
+- `data-column-widths="Task: 2.5; Due: 0.75; Notes: 2.2"`: relative column widths by header
+  (columns not listed count 1). Long text wraps inside its column, and dates wrap after a "/".
 
 ## Technical nights plan
 
