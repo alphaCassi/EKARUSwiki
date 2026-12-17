@@ -1,7 +1,9 @@
 {
   "_note": "EKARUS publications shown on pages/publications.html. Updated automatically every 3 months by .github/workflows/publications.yml (NASA ADS, Crossref/SPIE, arXiv); see docs/README.md. To stop a wrong automatic entry from coming back, remove it and put its DOI or title in \"excluded\".",
   "checked": "",
-  "excluded": [],
+  "excluded": [
+    "Test EKARUS"
+  ],
   "publications": [
     {
       "title": "EKARUS at the Asiago Observatory: towards the first light of a new XAO R&D platform",
@@ -258,23 +260,6 @@
       "verified_by": [
         "SPIE"
       ]
-    },
-    {
-      "title": "Test EKARUS",
-      "authors": [
-        "Someone"
-      ],
-      "year": 1990,
-      "venue": "Somewhere",
-      "type": "paper",
-      "doi": "",
-      "url": "",
-      "related": false,
-      "source": "manual",
-      "verified": false,
-      "verified_by": [],
-      "added": "2026-12-15",
-      "added_by": "Oleksandra Rebrysh"
     }
   ]
 }
