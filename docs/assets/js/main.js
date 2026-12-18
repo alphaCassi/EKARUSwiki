@@ -417,6 +417,15 @@
           });
 
           if (newestFirst) rows.reverse();               // the sheet adds new rows at the bottom
+          if (groupIdx > -1) {                           // all rows of a group together, wherever they are in the sheet;
+            var order = [], byGroup = {};                // groups in order of their first row (the newest with data-newest-first)
+            rows.forEach(function (r) {
+              var g = (r[groupIdx] || "").trim();
+              if (!byGroup.hasOwnProperty(g)) { byGroup[g] = []; order.push(g); }
+              byGroup[g].push(r);
+            });
+            rows = [].concat.apply([], order.map(function (g) { return byGroup[g]; }));
+          }
           setWidths(cols.map(function (i) { return head[i]; }));
           var tr0 = document.createElement("tr");
           cols.forEach(function (i) { var th = cell("th", T(head[i])); th.scope = "col"; tr0.appendChild(th); });
